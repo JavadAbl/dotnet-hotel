@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using DotnetHotel.Infrastructure;
+using DotnetHotel.Infrastructure.Auth;
 using DotnetHotel.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -41,6 +42,8 @@ if (app.Configuration.GetValue<bool>("Database:ApplyMigrations") || app.Configur
     {
         await db.Database.EnsureCreatedAsync();
     }
+
+    await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAdminAsync();
 }
 
 app.UseExceptionHandler();

@@ -24,7 +24,7 @@ export function updateEmployeeType(id: string, input: { name: string; descriptio
 export function deleteEmployeeType(id: string) { return apiFetch<void>(`/api/v1/employee-types/${id}`, { method: 'DELETE' }); }
 
 export function listEmployees(search = '', employeeTypeId?: string, page = 1, isActive?: boolean) { return apiFetch<Page<Employee>>(`/api/v1/employees${query({ search, employeeTypeId, page, isActive })}`); }
-export function createEmployee(input: { name: string; email: string; phone: string; hireDate: string; notes: string; identityUserId: string; employeeTypeIds: string[] }) { return apiFetch<Employee>('/api/v1/employees', { method: 'POST', body: JSON.stringify(input) }); }
+export function createEmployee(input: { name: string; email: string; phone: string; hireDate: string; notes: string; employeeTypeIds: string[]; password?: string }) { return apiFetch<Employee>('/api/v1/employees', { method: 'POST', body: JSON.stringify(input) }); }
 export function updateEmployee(id: string, input: { name: string; email: string; phone: string; hireDate: string; notes: string; identityUserId: string; employeeTypeIds: string[]; isActive: boolean }) { return apiFetch<Employee>(`/api/v1/employees/${id}`, { method: 'PUT', body: JSON.stringify(input) }); }
 export function deleteEmployee(id: string) { return apiFetch<void>(`/api/v1/employees/${id}`, { method: 'DELETE' }); }
 

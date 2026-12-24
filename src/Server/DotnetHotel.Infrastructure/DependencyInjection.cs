@@ -62,6 +62,7 @@ public static class DependencyInjection
             });
 
         services.AddAuthorization();
+        services.AddScoped<IdentitySeeder>();
         services.AddScoped<IGuestService, GuestService>();
         services.AddScoped<IEmployeeTypeService, EmployeeTypeService>();
         services.AddScoped<IEmployeeService, EmployeeService>();

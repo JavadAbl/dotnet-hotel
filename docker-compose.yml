@@ -27,6 +27,8 @@ services:
       Jwt__Audience: ${Jwt__Audience:-DotnetHotel.Web}
       Jwt__AccessTokenMinutes: ${Jwt__AccessTokenMinutes:-15}
       Jwt__RefreshTokenDays: ${Jwt__RefreshTokenDays:-30}
+      AdminUser__Email: ${AdminUser__Email:-admin@dotnethotel.local}
+      AdminUser__Password: ${AdminUser__Password:-Admin1234!}
       Cors__Origins: ${Cors__Origins:-http://localhost:5173}
       Database__ApplyMigrations: ${Database__ApplyMigrations:-false}
       Database__EnsureCreated: ${Database__EnsureCreated:-true}

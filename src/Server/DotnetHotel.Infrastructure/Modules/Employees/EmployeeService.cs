@@ -2,6 +2,7 @@ using DotnetHotel.Application.Common;
 using DotnetHotel.Application.Modules.Employees;
 using DotnetHotel.Domain.Modules.Employees;
 using DotnetHotel.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace DotnetHotel.Infrastructure.Modules.Employees;
@@ -53,7 +54,7 @@ public sealed class EmployeeTypeService(AppDbContext db) : IEmployeeTypeService
     internal static EmployeeTypeDto ToDto(EmployeeType item) => new(item.Id, item.Name, item.Description, item.IsActive, item.CreatedAtUtc, item.UpdatedAtUtc);
 }
 
-public sealed class EmployeeService(AppDbContext db) : IEmployeeService
+public sealed class EmployeeService(AppDbContext db, UserManager<IdentityUser>? userManager = null) : IEmployeeService
 {
     public async Task<PagedResult<EmployeeDto>> ListAsync(int page, int pageSize, string? search, Guid? employeeTypeId, bool? isActive, CancellationToken cancellationToken)
     {
@@ -81,11 +82,54 @@ public sealed class EmployeeService(AppDbContext db) : IEmployeeService
     {
         var typeIds = request.EmployeeTypeIds?.Distinct().ToArray() ?? [];
         await EnsureTypesExist(typeIds, cancellationToken);
-        var employee = new Employee(request.Name, request.Email, request.Phone, request.HireDate, request.Notes, request.IdentityUserId);
-        employee.SetTypes(typeIds);
-        db.Employees.Add(employee);
-        await db.SaveChangesAsync(cancellationToken);
-        return (await ToDtosAsync([employee], cancellationToken))[0];
+        var password = string.IsNullOrWhiteSpace(request.Password) ? null : request.Password;
+        if (password is not null && !string.IsNullOrWhiteSpace(request.IdentityUserId))
+        {
+            throw new InvalidOperationException("A new employee login cannot be combined with an existing identity user.");
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            var identityUserId = request.IdentityUserId;
+            if (password is not null)
+            {
+                if (userManager is null)
+                {
+                    throw new InvalidOperationException("Employee login provisioning is not available.");
+                }
+
+                var user = new IdentityUser
+                {
+                    UserName = request.Email.Trim(),
+                    Email = request.Email.Trim(),
+                    EmailConfirmed = true
+                };
+                var result = await userManager.CreateAsync(user, password);
+                if (!result.Succeeded)
+                {
+                    throw new InvalidOperationException(string.Join(" ", result.Errors.Select(error => error.Description)));
+                }
+
+                identityUserId = user.Id;
+            }
+            else if (!string.IsNullOrWhiteSpace(identityUserId) && userManager is not null && await userManager.FindByIdAsync(identityUserId) is null)
+            {
+                throw new InvalidOperationException("The selected identity user does not exist.");
+            }
+
+            var employee = new Employee(request.Name, request.Email, request.Phone, request.HireDate, request.Notes, identityUserId);
+            employee.SetTypes(typeIds);
+            db.Employees.Add(employee);
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return (await ToDtosAsync([employee], cancellationToken))[0];
+        }
+        catch
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            throw;
+        }
     }
 
     public async Task<EmployeeDto> UpdateAsync(Guid id, UpdateEmployeeRequest request, CancellationToken cancellationToken)

@@ -69,3 +69,5 @@ applications. Stop the development infrastructure separately with
 - `tests`: backend unit and integration tests.
 
 Authentication uses short-lived JWT access tokens held in memory and rotating refresh tokens in an HttpOnly cookie. Configure secrets through environment variables or user secrets.
+
+Public account registration is disabled. On startup, the API seeds the configured administrator account. The default local credentials are `admin@dotnethotel.local` and `Admin1234!`; override them with `AdminUser__Email` and `AdminUser__Password`. Create additional login accounts by entering a login password while adding an employee in the management app.

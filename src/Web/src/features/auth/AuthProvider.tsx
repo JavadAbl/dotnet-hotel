@@ -1,11 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { currentUser, login, logout, register, type CurrentUser } from './auth';
+import { currentUser, login, logout, type CurrentUser } from './auth';
 
 const AuthContext = createContext<{
   user: CurrentUser | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 } | null>(null);
 
@@ -21,7 +20,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     loading,
     signIn: async (email: string, password: string) => setUser(await loginAndLoad(email, password)),
-    signUp: async (email: string, password: string) => setUser(await registerAndLoad(email, password)),
     signOut: async () => { await logout(); setUser(null); },
   }), [user, loading]);
 
@@ -30,11 +28,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 async function loginAndLoad(email: string, password: string) {
   await login(email, password);
-  return currentUser();
-}
-
-async function registerAndLoad(email: string, password: string) {
-  await register(email, password);
   return currentUser();
 }
 

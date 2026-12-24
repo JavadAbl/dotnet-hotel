@@ -13,15 +13,6 @@ export async function login(email: string, password: string) {
   return result;
 }
 
-export async function register(email: string, password: string) {
-  const result = await apiFetch<AuthResponse>('/api/v1/auth/register', {
-    method: 'POST',
-    body: JSON.stringify({ email, password }),
-  });
-  setAccessToken(result.accessToken);
-  return result;
-}
-
 export async function currentUser() {
   return apiFetch<CurrentUser>('/api/v1/auth/me');
 }

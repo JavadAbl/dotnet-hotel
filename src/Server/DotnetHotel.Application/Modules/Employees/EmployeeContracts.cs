@@ -26,7 +26,8 @@ public sealed record CreateEmployeeRequest(
     DateOnly HireDate,
     string? Notes,
     string? IdentityUserId,
-    IReadOnlyCollection<Guid>? EmployeeTypeIds);
+    IReadOnlyCollection<Guid>? EmployeeTypeIds,
+    string? Password = null);
 
 public sealed record UpdateEmployeeRequest(
     string Name,

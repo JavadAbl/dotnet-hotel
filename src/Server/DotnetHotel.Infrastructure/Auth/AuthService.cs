@@ -16,18 +16,6 @@ public sealed class AuthService(
 {
     private readonly JwtOptions options = jwtOptions.Value;
 
-    public async Task<AuthResult> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
-    {
-        var user = new IdentityUser { UserName = request.Email.Trim(), Email = request.Email.Trim() };
-        var result = await userManager.CreateAsync(user, request.Password);
-        if (!result.Succeeded)
-        {
-            throw new InvalidOperationException(string.Join(" ", result.Errors.Select(error => error.Description)));
-        }
-
-        return await IssueTokensAsync(user, cancellationToken);
-    }
-
     public async Task<AuthResult> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
     {
         var user = await userManager.FindByEmailAsync(request.Email.Trim());

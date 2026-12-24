@@ -14,15 +14,6 @@ public sealed class AuthController(IAuthService authService, IOptions<JwtOptions
     private readonly JwtOptions options = jwtOptions.Value;
     private const string RefreshCookieName = "dotnethotel_refresh";
 
-    [HttpPost("register")]
-    [AllowAnonymous]
-    public async Task<ActionResult<AuthResultResponse>> Register(RegisterRequest request, CancellationToken cancellationToken)
-    {
-        var result = await authService.RegisterAsync(request, cancellationToken);
-        SetRefreshCookie(result.RefreshToken);
-        return Ok(ToResponse(result));
-    }
-
     [HttpPost("login")]
     [AllowAnonymous]
     public async Task<ActionResult<AuthResultResponse>> Login(LoginRequest request, CancellationToken cancellationToken)
