@@ -1,14 +1,8 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { currentUser, login, logout, type CurrentUser } from './auth';
+import { AuthContext, type AuthProviderProps } from './AuthContext';
 
-const AuthContext = createContext<{
-  user: CurrentUser | null;
-  loading: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
-  signOut: () => Promise<void>;
-} | null>(null);
-
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -29,10 +23,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 async function loginAndLoad(email: string, password: string) {
   await login(email, password);
   return currentUser();
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth must be used within AuthProvider');
-  return context;
 }
