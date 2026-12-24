@@ -31,7 +31,7 @@ For faster iteration, run PostgreSQL with Compose and start the API and frontend
 
 ```bash
 docker compose -f compose.dev.yml up -d
-ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:8080 dotnet run --project src/Server/DotnetHotel.Api
+ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:3000 dotnet run --project src/Server/DotnetHotel.Api
 ```
 
 In another terminal, start the frontend:
@@ -43,6 +43,23 @@ cd src/Web && npm install && npm run dev
 The development Compose file starts PostgreSQL on `localhost:5432` and Adminer on
 http://localhost:8081. In Adminer, use `postgres` as the server and the credentials
 from `.env`.
+
+To start both applications together in development, use the script for your operating system:
+
+```bash
+# Linux/macOS
+./dev.sh
+```
+
+```powershell
+# Windows PowerShell
+.\dev.ps1
+```
+
+These scripts start `compose.dev.yml`, run the API with the `Development` environment on
+`localhost:3000`, and run `npm run dev` for the frontend. Press `Ctrl+C` to stop both
+applications. Stop the development infrastructure separately with
+`docker compose -f compose.dev.yml down`.
 
 ## Structure
 

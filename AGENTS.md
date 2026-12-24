@@ -19,6 +19,8 @@ docker compose -f compose.dev.yml up -d
 
 Agents should use `compose.dev.yml` for local running, manual API checks, and test or debugging sessions that need infrastructure. It starts PostgreSQL and Adminer while the API and web app run locally from the host. Start it with `docker compose -f compose.dev.yml up -d` before launching those applications or exercising the API. The full `docker-compose.yml` stack is for running the containerized application together.
 
+For a combined local development run, use `./dev.sh` on Linux/macOS or `./dev.ps1` in Windows PowerShell. These scripts start the development infrastructure, launch the API on `localhost:3000`, and launch the frontend with its development settings.
+
 Run `dotnet tool restore` first, then use `dotnet ef database update --project src/Server/DotnetHotel.Infrastructure --startup-project src/Server/DotnetHotel.Api` after adding or changing migrations. The development Compose file provides PostgreSQL on `localhost:5432` and uses the local development database configuration.
 
 ## Coding Style & Naming Conventions
