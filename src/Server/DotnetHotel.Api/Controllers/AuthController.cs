@@ -76,5 +76,4 @@ public sealed class AuthController(IAuthService authService, IOptions<JwtOptions
     private static AuthResultResponse ToResponse(AuthResult result) =>
         new(result.AccessToken, result.AccessTokenExpiresAtUtc);
 
-    public sealed record AuthResultResponse(string AccessToken, DateTimeOffset AccessTokenExpiresAtUtc);
 }

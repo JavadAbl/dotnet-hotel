@@ -1,13 +1,12 @@
 using System.Text;
 using DotnetHotel.Application.Auth;
+using DotnetHotel.Application.Common;
 using DotnetHotel.Application.Modules.Employees;
 using DotnetHotel.Application.Modules.Guests;
 using DotnetHotel.Application.Modules.Rooms;
 using DotnetHotel.Infrastructure.Auth;
-using DotnetHotel.Infrastructure.Modules.Employees;
-using DotnetHotel.Infrastructure.Modules.Guests;
-using DotnetHotel.Infrastructure.Modules.Rooms;
 using DotnetHotel.Infrastructure.Persistence;
+using DotnetHotel.Infrastructure.Persistence.Repositories;
 using DotnetHotel.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -63,12 +62,25 @@ public static class DependencyInjection
 
         services.AddAuthorization();
         services.AddScoped<IdentitySeeder>();
-        services.AddScoped<IGuestService, GuestService>();
-        services.AddScoped<IEmployeeTypeService, EmployeeTypeService>();
-        services.AddScoped<IEmployeeService, EmployeeService>();
-        services.AddScoped<IRoomTypeService, RoomTypeService>();
-        services.AddScoped<IRoomService, RoomService>();
-        services.AddScoped<IAuthService, AuthService>();
+
+        services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+        services.AddScoped<IGuestRepository, EfGuestRepository>();
+        services.AddScoped<IEmployeeTypeRepository, EfEmployeeTypeRepository>();
+        services.AddScoped<IEmployeeRepository, EfEmployeeRepository>();
+        services.AddScoped<IRoomTypeRepository, EfRoomTypeRepository>();
+        services.AddScoped<IRoomRepository, EfRoomRepository>();
+        services.AddScoped<IRefreshTokenStore, EfRefreshTokenStore>();
+
+        services.AddScoped<IUserAccountService, IdentityUserAccountService>();
+        services.AddScoped<IAccessTokenService>(provider => provider.GetRequiredService<JwtTokenService>());
+        services.AddScoped<IRefreshTokenService>(provider => provider.GetRequiredService<JwtTokenService>());
+
+        services.AddScoped<IGuestService, DotnetHotel.Application.Modules.Guests.Services.GuestService>();
+        services.AddScoped<IEmployeeTypeService, DotnetHotel.Application.Modules.Employees.Services.EmployeeTypeService>();
+        services.AddScoped<IEmployeeService, DotnetHotel.Application.Modules.Employees.Services.EmployeeService>();
+        services.AddScoped<IRoomTypeService, DotnetHotel.Application.Modules.Rooms.Services.RoomTypeService>();
+        services.AddScoped<IRoomService, DotnetHotel.Application.Modules.Rooms.Services.RoomService>();
+        services.AddScoped<IAuthService, DotnetHotel.Application.Auth.Services.AuthService>();
         return services;
     }
 }

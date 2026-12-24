@@ -2,12 +2,13 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using DotnetHotel.Application.Auth;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 namespace DotnetHotel.Infrastructure.Security;
 
-public sealed class JwtTokenService(IOptions<JwtOptions> options)
+public sealed class JwtTokenService(IOptions<JwtOptions> options) : IAccessTokenService, IRefreshTokenService
 {
     private readonly JwtOptions options = options.Value;
 
@@ -36,12 +37,20 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options)
         return (new JwtSecurityTokenHandler().WriteToken(token), expiresAt);
     }
 
-    public string CreateRefreshToken() =>
-        Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(64));
+    AccessTokenResult IAccessTokenService.CreateAccessToken(string userId, string email, IEnumerable<string> roles)
+    {
+        var result = CreateAccessToken(userId, email, roles);
+        return new AccessTokenResult(result.Token, result.ExpiresAtUtc);
+    }
+
+    public string CreateRefreshToken() => Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(64));
 
     public string HashRefreshToken(string token)
     {
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
         return Convert.ToHexString(hash);
     }
+
+    public DateTimeOffset GetRefreshTokenExpiration(DateTimeOffset createdAtUtc)
+        => createdAtUtc.AddDays(options.RefreshTokenDays);
 }
