@@ -1,6 +1,19 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #effcf9;
+  --color-brand-100: #d7f7f0;
+  --color-brand-200: #b3eee2;
+  --color-brand-300: #7fe1d0;
+  --color-brand-400: #45cbb9;
+  --color-brand-500: #20b3a2;
+  --color-brand-600: #159487;
+  --color-brand-700: #11776f;
+  --color-brand-800: #12605b;
+  --color-brand-900: #124f4b;
+  --color-brand-950: #062f2e;
+  --shadow-card: 0 12px 34px rgba(15, 23, 42, 0.06);
+}
 
 @layer base {
   :root {
@@ -29,7 +42,7 @@
   }
 }
 
-@layer components {
+@utility field-control {
   .field-control {
     width: 100%;
     min-height: 2.75rem;
