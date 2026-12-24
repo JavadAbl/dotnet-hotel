@@ -1,10 +1,11 @@
 using DotnetHotel.Application.Modules.Employees;
 using DotnetHotel.Application.Modules.Guests;
+using DotnetHotel.Application.Modules.Employees.Services;
+using DotnetHotel.Application.Modules.Guests.Services;
 using DotnetHotel.Application.Modules.Rooms;
-using DotnetHotel.Infrastructure.Modules.Employees;
-using DotnetHotel.Infrastructure.Modules.Guests;
-using DotnetHotel.Infrastructure.Modules.Rooms;
+using DotnetHotel.Application.Modules.Rooms.Services;
 using DotnetHotel.Infrastructure.Persistence;
+using DotnetHotel.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
@@ -17,11 +18,12 @@ public sealed class GuestEmployeeRoomPersistenceTests(PostgresFixture postgres) 
     {
         await using var db = CreateDb();
         await db.Database.EnsureCreatedAsync();
-        var employeeTypeService = new EmployeeTypeService(db);
-        var employeeService = new EmployeeService(db);
-        var roomTypeService = new RoomTypeService(db);
-        var roomService = new RoomService(db);
-        var guestService = new GuestService(db);
+        var unitOfWork = new EfUnitOfWork(db);
+        var employeeTypeService = new EmployeeTypeService(new EfEmployeeTypeRepository(db), unitOfWork);
+        var employeeService = new EmployeeService(new EfEmployeeRepository(db), new EfEmployeeTypeRepository(db), unitOfWork);
+        var roomTypeService = new RoomTypeService(new EfRoomTypeRepository(db), unitOfWork);
+        var roomService = new RoomService(new EfRoomRepository(db), unitOfWork);
+        var guestService = new GuestService(new EfGuestRepository(db), unitOfWork);
 
         var seededTypes = await employeeTypeService.ListAsync(1, 20, null, true, CancellationToken.None);
         Assert.Contains(seededTypes.Items, type => type.Name == "Reception");
