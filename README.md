@@ -30,14 +30,24 @@ dotnet ef database update \
 For faster iteration, run PostgreSQL with Compose and start the API and frontend directly:
 
 ```bash
-ASPNETCORE_URLS=http://localhost:8080 dotnet run --project src/Server/DotnetHotel.Api
+docker compose -f compose.dev.yml up -d
+ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:8080 dotnet run --project src/Server/DotnetHotel.Api
+```
+
+In another terminal, start the frontend:
+
+```bash
 cd src/Web && npm install && npm run dev
 ```
+
+The development Compose file starts PostgreSQL on `localhost:5432` and Adminer on
+http://localhost:8081. In Adminer, use `postgres` as the server and the credentials
+from `.env`.
 
 ## Structure
 
 - `src/Server`: layered ASP.NET Core modular monolith.
-- `src/Server/*/Modules/Catalog`: the example business module.
+- `src/Server/*/Modules/<ModuleName>`: modular business areas such as Guests, Employees, and Rooms.
 - `src/Web`: Vite React SPA.
 - `tests`: backend unit and integration tests.
 

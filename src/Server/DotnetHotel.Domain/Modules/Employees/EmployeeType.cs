@@ -1,12 +1,10 @@
-namespace DotnetHotel.Domain.Modules.Catalog;
+namespace DotnetHotel.Domain.Modules.Employees;
 
-public sealed class CatalogItem
+public sealed class EmployeeType
 {
-    private CatalogItem()
-    {
-    }
+    private EmployeeType() { }
 
-    public CatalogItem(string name, string? description)
+    public EmployeeType(string name, string? description = null)
     {
         Id = Guid.NewGuid();
         Name = NormalizeName(name);
@@ -33,17 +31,9 @@ public sealed class CatalogItem
 
     private static string NormalizeName(string value)
     {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            throw new ArgumentException("A catalog item name is required.", nameof(value));
-        }
-
-        var normalized = value.Trim();
-        if (normalized.Length > 200)
-        {
-            throw new ArgumentException("A catalog item name cannot exceed 200 characters.", nameof(value));
-        }
-
+        var normalized = value?.Trim();
+        if (string.IsNullOrWhiteSpace(normalized)) throw new ArgumentException("Employee type name is required.", nameof(value));
+        if (normalized.Length > 200) throw new ArgumentException("Employee type name cannot exceed 200 characters.", nameof(value));
         return normalized;
     }
 
@@ -52,4 +42,17 @@ public sealed class CatalogItem
         var normalized = value?.Trim();
         return string.IsNullOrWhiteSpace(normalized) ? null : normalized;
     }
+}
+
+public sealed class EmployeeTypeAssignment
+{
+    private EmployeeTypeAssignment() { }
+    public EmployeeTypeAssignment(Guid employeeId, Guid employeeTypeId)
+    {
+        EmployeeId = employeeId;
+        EmployeeTypeId = employeeTypeId;
+    }
+
+    public Guid EmployeeId { get; private set; }
+    public Guid EmployeeTypeId { get; private set; }
 }

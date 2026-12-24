@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using DotnetHotel.Infrastructure;
 using DotnetHotel.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics;
@@ -8,7 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");
 builder.Services.AddInfrastructure(builder.Configuration);

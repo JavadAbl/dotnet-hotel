@@ -1,8 +1,12 @@
 using System.Text;
 using DotnetHotel.Application.Auth;
-using DotnetHotel.Application.Modules.Catalog;
+using DotnetHotel.Application.Modules.Employees;
+using DotnetHotel.Application.Modules.Guests;
+using DotnetHotel.Application.Modules.Rooms;
 using DotnetHotel.Infrastructure.Auth;
-using DotnetHotel.Infrastructure.Modules.Catalog;
+using DotnetHotel.Infrastructure.Modules.Employees;
+using DotnetHotel.Infrastructure.Modules.Guests;
+using DotnetHotel.Infrastructure.Modules.Rooms;
 using DotnetHotel.Infrastructure.Persistence;
 using DotnetHotel.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -58,7 +62,11 @@ public static class DependencyInjection
             });
 
         services.AddAuthorization();
-        services.AddScoped<ICatalogService, CatalogService>();
+        services.AddScoped<IGuestService, GuestService>();
+        services.AddScoped<IEmployeeTypeService, EmployeeTypeService>();
+        services.AddScoped<IEmployeeService, EmployeeService>();
+        services.AddScoped<IRoomTypeService, RoomTypeService>();
+        services.AddScoped<IRoomService, RoomService>();
         services.AddScoped<IAuthService, AuthService>();
         return services;
     }

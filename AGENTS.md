@@ -4,7 +4,7 @@
 
 - `src/Server/DotnetHotel.Api` hosts REST controllers, authentication, health checks, and OpenAPI.
 - `src/Server/DotnetHotel.Application` contains use cases and contracts; `Domain` contains business entities and rules; `Infrastructure` contains EF Core, PostgreSQL, Identity, and JWT implementations.
-- Keep business code grouped by module under `Modules/<ModuleName>/`. The starter includes `Catalog`.
+- Keep business code grouped by module under `Modules/<ModuleName>/`.
 - `src/Web` is the Vite React TypeScript SPA. Backend tests live under `tests/`.
 
 ## Build, Test, and Development Commands
@@ -14,10 +14,12 @@ dotnet restore DotnetHotel.sln
 dotnet build DotnetHotel.sln --configuration Release
 dotnet test DotnetHotel.sln --configuration Release
 cd src/Web && npm install && npm run dev
-docker compose up --build
+docker compose -f compose.dev.yml up -d
 ```
 
-Run `dotnet tool restore` first, then use `dotnet ef database update --project src/Server/DotnetHotel.Infrastructure --startup-project src/Server/DotnetHotel.Api` after adding or changing migrations. Compose uses `EnsureCreated` for local startup.
+Agents should use `compose.dev.yml` for local running, manual API checks, and test or debugging sessions that need infrastructure. It starts PostgreSQL and Adminer while the API and web app run locally from the host. Start it with `docker compose -f compose.dev.yml up -d` before launching those applications or exercising the API. The full `docker-compose.yml` stack is for running the containerized application together.
+
+Run `dotnet tool restore` first, then use `dotnet ef database update --project src/Server/DotnetHotel.Infrastructure --startup-project src/Server/DotnetHotel.Api` after adding or changing migrations. The development Compose file provides PostgreSQL on `localhost:5432` and uses the local development database configuration.
 
 ## Coding Style & Naming Conventions
 
@@ -29,7 +31,7 @@ Use xUnit for backend unit and integration tests; integration tests use a dispos
 
 ## Commit & Pull Request Guidelines
 
-Use short, imperative commit subjects such as `Add catalog item endpoint`. Pull requests should describe the behavior change, list validation commands, link the issue when applicable, and include screenshots or API examples for user-visible changes.
+Use short, imperative commit subjects such as `Add guest profile endpoint`. Pull requests should describe the behavior change, list validation commands, link the issue when applicable, and include screenshots or API examples for user-visible changes.
 
 ## Configuration & Secrets
 
