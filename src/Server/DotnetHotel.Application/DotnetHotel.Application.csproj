@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\DotnetHotel.Domain\DotnetHotel.Domain.csproj" />
+  </ItemGroup>
+</Project>

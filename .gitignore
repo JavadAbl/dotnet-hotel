@@ -1,0 +1,19 @@
+# .NET
+**/bin/
+**/obj/
+*.user
+*.suo
+.vs/
+
+# Frontend
+src/Web/node_modules/
+src/Web/dist/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Test and tooling output
+coverage/
+TestResults/

@@ -1,0 +1,36 @@
+# Repository Guidelines
+
+## Project Structure & Module Organization
+
+- `src/Server/DotnetHotel.Api` hosts REST controllers, authentication, health checks, and OpenAPI.
+- `src/Server/DotnetHotel.Application` contains use cases and contracts; `Domain` contains business entities and rules; `Infrastructure` contains EF Core, PostgreSQL, Identity, and JWT implementations.
+- Keep business code grouped by module under `Modules/<ModuleName>/`. The starter includes `Catalog`.
+- `src/Web` is the Vite React TypeScript SPA. Backend tests live under `tests/`.
+
+## Build, Test, and Development Commands
+
+```bash
+dotnet restore DotnetHotel.sln
+dotnet build DotnetHotel.sln --configuration Release
+dotnet test DotnetHotel.sln --configuration Release
+cd src/Web && npm install && npm run dev
+docker compose up --build
+```
+
+Run `dotnet tool restore` first, then use `dotnet ef database update --project src/Server/DotnetHotel.Infrastructure --startup-project src/Server/DotnetHotel.Api` after adding or changing migrations. Compose uses `EnsureCreated` for local startup.
+
+## Coding Style & Naming Conventions
+
+Use four spaces in C# and two spaces in TypeScript, with file-scoped namespaces and nullable reference types enabled. Use PascalCase for C# types and public members, camelCase for locals and parameters, and PascalCase component names in React. Run `npm run lint` and keep API JSON camelCase.
+
+## Testing Guidelines
+
+Use xUnit for backend unit and integration tests; integration tests use a disposable PostgreSQL container. Use Vitest and React Testing Library for frontend tests. Name backend tests `Method_Condition_ExpectedResult` and run all tests from the repository root with `dotnet test` or from `src/Web` with `npm test`.
+
+## Commit & Pull Request Guidelines
+
+Use short, imperative commit subjects such as `Add catalog item endpoint`. Pull requests should describe the behavior change, list validation commands, link the issue when applicable, and include screenshots or API examples for user-visible changes.
+
+## Configuration & Secrets
+
+Copy `.env.example` for local values. Keep credentials, JWT signing keys, and local overrides in environment variables or user secrets; never commit real secrets. Production deployments should apply EF migrations explicitly.

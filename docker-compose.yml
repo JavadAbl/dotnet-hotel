@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dotnethotel}
+      POSTGRES_USER: ${POSTGRES_USER:-dotnethotel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dotnethotel_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Server/DotnetHotel.Api/Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=${POSTGRES_DB:-dotnethotel};Username=${POSTGRES_USER:-dotnethotel};Password=${POSTGRES_PASSWORD:-dotnethotel_dev}
+      Jwt__Key: ${Jwt__Key:-replace-this-development-key-with-at-least-32-characters}
+      Jwt__Issuer: ${Jwt__Issuer:-DotnetHotel}
+      Jwt__Audience: ${Jwt__Audience:-DotnetHotel.Web}
+      Jwt__AccessTokenMinutes: ${Jwt__AccessTokenMinutes:-15}
+      Jwt__RefreshTokenDays: ${Jwt__RefreshTokenDays:-30}
+      Cors__Origins: ${Cors__Origins:-http://localhost:5173}
+      Database__ApplyMigrations: ${Database__ApplyMigrations:-false}
+      Database__EnsureCreated: ${Database__EnsureCreated:-true}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./src/Web
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8080
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  postgres-data:
