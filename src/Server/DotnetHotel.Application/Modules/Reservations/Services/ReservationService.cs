@@ -28,7 +28,8 @@ public sealed class ReservationService(IReservationRepository reservationReposit
                 room.HousekeepingStatus,
                 room.IsActive && room.HousekeepingStatus is not HousekeepingStatus.Cleaning and not HousekeepingStatus.Maintenance && !reserved.Contains(room.Id),
                 room.GridRow,
-                room.GridColumn)).ToList())).ToList();
+                room.GridColumn,
+                room.RoomType?.DailyRate ?? 0m)).ToList())).ToList();
     }
 
     public async Task<IReadOnlyList<ReservationDto>> ListAsync(CancellationToken cancellationToken)
@@ -47,8 +48,10 @@ public sealed class ReservationService(IReservationRepository reservationReposit
         if (rooms.Any(room => !room.IsActive || room.HousekeepingStatus is HousekeepingStatus.Cleaning or HousekeepingStatus.Maintenance)) throw new InvalidOperationException("One or more selected rooms are unavailable for reservation.");
         var reserved = await reservationRepository.FindReservedRoomIdsAsync(request.CheckInDate, request.CheckOutDate, cancellationToken);
         if (rooms.Any(room => reserved.Contains(room.Id))) throw new InvalidOperationException("One or more selected rooms are already reserved for those dates.");
-        var reservation = new Reservation(guest.Id, request.CheckInDate, request.CheckOutDate, request.NightlyRate, request.Notes);
-        foreach (var room in rooms) reservation.AddRoom(room.Id);
+        if (rooms.Any(room => room.RoomType is null)) throw new InvalidOperationException("One or more selected rooms do not have a room type and cannot be priced.");
+        var nightlyRate = rooms.Sum(room => room.RoomType!.DailyRate);
+        var reservation = new Reservation(guest.Id, request.CheckInDate, request.CheckOutDate, nightlyRate, request.Notes);
+        foreach (var room in rooms) reservation.AddRoom(room.Id, room.RoomType!.DailyRate);
         reservation.SetStatus(request.Status);
         reservation.UpdatePayment(request.PaymentAmount, request.PaymentStatus);
         reservationRepository.Add(reservation);
@@ -64,5 +67,5 @@ public sealed class ReservationService(IReservationRepository reservationReposit
         return ToDto(reservation);
     }
 
-    private static ReservationDto ToDto(Reservation item) => new(item.Id, item.GuestId, item.Guest?.Name ?? string.Empty, item.CheckInDate, item.CheckOutDate, item.Status, item.PaymentStatus, item.NightlyRate, item.PaymentAmount, item.TotalAmount, item.Notes, item.Rooms.Select(room => new ReservationRoomDto(room.RoomId, room.Room?.RoomNumber ?? string.Empty, room.Room?.Floor ?? 0, room.Room?.RoomType?.Name ?? string.Empty)).ToList(), item.CreatedAtUtc, item.UpdatedAtUtc);
+    private static ReservationDto ToDto(Reservation item) => new(item.Id, item.GuestId, item.Guest?.Name ?? string.Empty, item.CheckInDate, item.CheckOutDate, item.Status, item.PaymentStatus, item.NightlyRate, item.PaymentAmount, item.TotalAmount, item.Notes, item.Rooms.Select(room => new ReservationRoomDto(room.RoomId, room.Room?.RoomNumber ?? string.Empty, room.Room?.Floor ?? 0, room.Room?.RoomType?.Name ?? string.Empty, room.DailyRate)).ToList(), item.CreatedAtUtc, item.UpdatedAtUtc);
 }

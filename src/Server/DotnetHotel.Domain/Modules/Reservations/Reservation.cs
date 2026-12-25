@@ -39,8 +39,12 @@ public sealed class Reservation
     public Guest? Guest { get; private set; }
 
     public void AddRoom(Guid roomId)
+        => AddRoom(roomId, NightlyRate);
+
+    public void AddRoom(Guid roomId, decimal dailyRate)
     {
-        if (Rooms.All(item => item.RoomId != roomId)) Rooms.Add(new ReservationRoom(Id, roomId));
+        if (dailyRate < 0) throw new ArgumentOutOfRangeException(nameof(dailyRate));
+        if (Rooms.All(item => item.RoomId != roomId)) Rooms.Add(new ReservationRoom(Id, roomId, dailyRate));
         RecalculateTotal();
     }
 
@@ -71,7 +75,12 @@ public sealed class Reservation
 
     private void RecalculateTotal()
     {
-        TotalAmount = NightlyRate * (CheckOutDate.DayNumber - CheckInDate.DayNumber) * Rooms.Count;
+        if (Rooms.Count > 0)
+        {
+            NightlyRate = Rooms.Sum(item => item.DailyRate);
+        }
+
+        TotalAmount = NightlyRate * (CheckOutDate.DayNumber - CheckInDate.DayNumber);
         UpdatedAtUtc = DateTimeOffset.UtcNow;
     }
 }

@@ -24,7 +24,7 @@ public sealed class RoomTypeService(IRoomTypeRepository repository, IUnitOfWork 
             throw new InvalidOperationException("A room type with this name already exists.");
         }
 
-        var type = new RoomType(normalizedName, request.Description, request.MaximumOccupancy, request.BedConfiguration);
+        var type = new RoomType(normalizedName, request.Description, request.MaximumOccupancy, request.BedConfiguration, request.DailyRate);
         repository.Add(type);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return ToDto(type);
@@ -40,7 +40,7 @@ public sealed class RoomTypeService(IRoomTypeRepository repository, IUnitOfWork 
             throw new InvalidOperationException("A room type with this name already exists.");
         }
 
-        type.Update(normalizedName, request.Description, request.MaximumOccupancy, request.BedConfiguration, request.IsActive);
+        type.Update(normalizedName, request.Description, request.MaximumOccupancy, request.BedConfiguration, request.IsActive, request.DailyRate);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return ToDto(type);
     }
@@ -58,5 +58,5 @@ public sealed class RoomTypeService(IRoomTypeRepository repository, IUnitOfWork 
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    internal static RoomTypeDto ToDto(RoomType item) => new(item.Id, item.Name, item.Description, item.MaximumOccupancy, item.BedConfiguration, item.IsActive, item.CreatedAtUtc, item.UpdatedAtUtc);
+    internal static RoomTypeDto ToDto(RoomType item) => new(item.Id, item.Name, item.Description, item.MaximumOccupancy, item.BedConfiguration, item.IsActive, item.CreatedAtUtc, item.UpdatedAtUtc, item.DailyRate);
 }

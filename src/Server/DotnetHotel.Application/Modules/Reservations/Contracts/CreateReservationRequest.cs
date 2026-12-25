@@ -7,7 +7,7 @@ public sealed record CreateReservationRequest(
     DateOnly CheckInDate,
     DateOnly CheckOutDate,
     IReadOnlyList<Guid> RoomIds,
-    decimal NightlyRate,
+    decimal NightlyRate = 0,
     decimal PaymentAmount = 0,
     PaymentStatus PaymentStatus = PaymentStatus.Pending,
     ReservationStatus Status = ReservationStatus.Confirmed,

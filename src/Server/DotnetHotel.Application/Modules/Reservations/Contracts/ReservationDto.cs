@@ -2,7 +2,7 @@ using DotnetHotel.Domain.Modules.Reservations;
 
 namespace DotnetHotel.Application.Modules.Reservations;
 
-public sealed record ReservationRoomDto(Guid RoomId, string RoomNumber, int Floor, string RoomTypeName);
+public sealed record ReservationRoomDto(Guid RoomId, string RoomNumber, int Floor, string RoomTypeName, decimal DailyRate = 0m);
 
 public sealed record ReservationDto(
     Guid Id,

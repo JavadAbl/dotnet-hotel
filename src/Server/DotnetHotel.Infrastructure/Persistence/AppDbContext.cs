@@ -104,6 +104,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Property(item => item.Name).HasMaxLength(200).IsRequired();
             entity.Property(item => item.Description).HasMaxLength(4000);
             entity.Property(item => item.BedConfiguration).HasMaxLength(500);
+            entity.Property(item => item.DailyRate).HasPrecision(18, 2).IsRequired();
             entity.HasIndex(item => item.Name).IsUnique();
         });
 
@@ -149,6 +150,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             entity.ToTable("reservation_rooms", "reservation");
             entity.HasKey(item => new { item.ReservationId, item.RoomId });
+            entity.Property(item => item.DailyRate).HasPrecision(18, 2).IsRequired();
             entity.HasOne(item => item.Room).WithMany().HasForeignKey(item => item.RoomId).OnDelete(DeleteBehavior.Restrict);
         });
 
