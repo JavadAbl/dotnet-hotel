@@ -7,6 +7,12 @@ namespace DotnetHotel.Infrastructure.Persistence.Repositories;
 
 public sealed class EfRoomTypeRepository(AppDbContext db) : IRoomTypeRepository
 {
+    public Task<RoomType?> FindFirstActiveAsync(CancellationToken cancellationToken)
+        => db.RoomTypes.AsNoTracking().Where(item => item.IsActive).OrderBy(item => item.Name).FirstOrDefaultAsync(cancellationToken);
+
+    public Task<bool> ExistsActiveAsync(Guid id, CancellationToken cancellationToken)
+        => db.RoomTypes.AnyAsync(item => item.Id == id && item.IsActive, cancellationToken);
+
     public async Task<PagedResult<RoomType>> ListAsync(int page, int pageSize, string? search, bool? isActive, CancellationToken cancellationToken)
     {
         page = Math.Max(page, 1);

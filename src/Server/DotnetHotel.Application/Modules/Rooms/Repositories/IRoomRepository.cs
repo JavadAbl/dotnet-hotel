@@ -9,6 +9,8 @@ public interface IRoomRepository
     Task<Room?> FindByIdAsync(Guid id, CancellationToken cancellationToken);
     Task<bool> ExistsByNumberAsync(string roomNumber, Guid? excludingId, CancellationToken cancellationToken);
     Task<bool> HasActiveRoomTypeAsync(Guid roomTypeId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Room>> ListAllAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<Room>> FindByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
     void Add(Room room);
     void Remove(Room room);
 }

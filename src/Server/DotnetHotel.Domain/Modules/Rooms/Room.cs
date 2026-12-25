@@ -32,7 +32,17 @@ public sealed class Room
     public bool IsActive { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
     public DateTimeOffset UpdatedAtUtc { get; private set; }
+    public int GridRow { get; private set; } = 1;
+    public int GridColumn { get; private set; } = 1;
     public RoomType? RoomType { get; private set; }
+
+    public void SetLayout(int row, int column)
+    {
+        if (row < 1 || column < 1) throw new ArgumentOutOfRangeException(nameof(row), "Room layout coordinates must be positive.");
+        GridRow = row;
+        GridColumn = column;
+        UpdatedAtUtc = DateTimeOffset.UtcNow;
+    }
 
     public void Update(string roomNumber, int floor, Guid roomTypeId, HousekeepingStatus housekeepingStatus, bool isActive)
     {

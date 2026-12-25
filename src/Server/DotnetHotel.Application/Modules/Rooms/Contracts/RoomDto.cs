@@ -10,5 +10,7 @@ public sealed record RoomDto(
     string RoomTypeName,
     HousekeepingStatus HousekeepingStatus,
     bool IsActive,
+    int GridRow,
+    int GridColumn,
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset UpdatedAtUtc);

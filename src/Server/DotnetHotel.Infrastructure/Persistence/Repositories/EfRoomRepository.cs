@@ -53,6 +53,12 @@ public sealed class EfRoomRepository(AppDbContext db) : IRoomRepository
     public Task<bool> HasActiveRoomTypeAsync(Guid roomTypeId, CancellationToken cancellationToken)
         => db.RoomTypes.AnyAsync(item => item.Id == roomTypeId && item.IsActive, cancellationToken);
 
+    public async Task<IReadOnlyList<Room>> ListAllAsync(CancellationToken cancellationToken)
+        => await db.Rooms.AsNoTracking().Include(item => item.RoomType).OrderBy(item => item.Floor).ThenBy(item => item.RoomNumber).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Room>> FindByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
+        => await db.Rooms.Include(item => item.RoomType).Where(item => ids.Contains(item.Id)).ToListAsync(cancellationToken);
+
     public void Add(Room room) => db.Rooms.Add(room);
 
     public void Remove(Room room) => db.Rooms.Remove(room);

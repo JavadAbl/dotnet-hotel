@@ -63,5 +63,5 @@ public sealed class RoomService(IRoomRepository repository, IUnitOfWork unitOfWo
         }
     }
 
-    private static RoomDto ToDto(Room item) => new(item.Id, item.RoomNumber, item.Floor, item.RoomTypeId, item.RoomType?.Name ?? string.Empty, item.HousekeepingStatus, item.IsActive, item.CreatedAtUtc, item.UpdatedAtUtc);
+    private static RoomDto ToDto(Room item) => new(item.Id, item.RoomNumber, item.Floor, item.RoomTypeId, item.RoomType?.Name ?? string.Empty, item.HousekeepingStatus, item.IsActive, item.GridRow, item.GridColumn, item.CreatedAtUtc, item.UpdatedAtUtc);
 }

@@ -4,6 +4,7 @@ using DotnetHotel.Application.Common;
 using DotnetHotel.Application.Modules.Employees;
 using DotnetHotel.Application.Modules.Guests;
 using DotnetHotel.Application.Modules.Rooms;
+using DotnetHotel.Application.Modules.Reservations;
 using DotnetHotel.Infrastructure.Auth;
 using DotnetHotel.Infrastructure.Persistence;
 using DotnetHotel.Infrastructure.Persistence.Repositories;
@@ -69,6 +70,8 @@ public static class DependencyInjection
         services.AddScoped<IEmployeeRepository, EfEmployeeRepository>();
         services.AddScoped<IRoomTypeRepository, EfRoomTypeRepository>();
         services.AddScoped<IRoomRepository, EfRoomRepository>();
+        services.AddScoped<IFloorRepository, EfFloorRepository>();
+        services.AddScoped<IReservationRepository, EfReservationRepository>();
         services.AddScoped<IRefreshTokenStore, EfRefreshTokenStore>();
 
         services.AddScoped<IUserAccountService, IdentityUserAccountService>();
@@ -80,6 +83,8 @@ public static class DependencyInjection
         services.AddScoped<IEmployeeService, DotnetHotel.Application.Modules.Employees.Services.EmployeeService>();
         services.AddScoped<IRoomTypeService, DotnetHotel.Application.Modules.Rooms.Services.RoomTypeService>();
         services.AddScoped<IRoomService, DotnetHotel.Application.Modules.Rooms.Services.RoomService>();
+        services.AddScoped<IFloorService, DotnetHotel.Application.Modules.Rooms.Services.FloorService>();
+        services.AddScoped<IReservationService, DotnetHotel.Application.Modules.Reservations.Services.ReservationService>();
         services.AddScoped<IAuthService, DotnetHotel.Application.Auth.Services.AuthService>();
         return services;
     }

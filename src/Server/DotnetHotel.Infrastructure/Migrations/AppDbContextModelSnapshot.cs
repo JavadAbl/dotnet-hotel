@@ -207,6 +207,108 @@ namespace DotnetHotel.Infrastructure.Migrations
                     b.ToTable("guests", "guest");
                 });
 
+            modelBuilder.Entity("DotnetHotel.Domain.Modules.Reservations.Reservation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("CheckInDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("CheckOutDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("GuestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("NightlyRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<decimal>("PaymentAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("PaymentStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuestId");
+
+                    b.HasIndex("CheckInDate", "CheckOutDate", "Status");
+
+                    b.ToTable("reservations", "reservation");
+                });
+
+            modelBuilder.Entity("DotnetHotel.Domain.Modules.Reservations.ReservationRoom", b =>
+                {
+                    b.Property<Guid>("ReservationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ReservationId", "RoomId");
+
+                    b.HasIndex("RoomId");
+
+                    b.ToTable("reservation_rooms", "reservation");
+                });
+
+            modelBuilder.Entity("DotnetHotel.Domain.Modules.Rooms.Floor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.ToTable("floors", "room");
+                });
+
             modelBuilder.Entity("DotnetHotel.Domain.Modules.Rooms.Room", b =>
                 {
                     b.Property<Guid>("Id")
@@ -217,6 +319,12 @@ namespace DotnetHotel.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Floor")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("GridColumn")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("GridRow")
                         .HasColumnType("integer");
 
                     b.Property<string>("HousekeepingStatus")
@@ -541,6 +649,34 @@ namespace DotnetHotel.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("DotnetHotel.Domain.Modules.Reservations.Reservation", b =>
+                {
+                    b.HasOne("DotnetHotel.Domain.Modules.Guests.Guest", "Guest")
+                        .WithMany()
+                        .HasForeignKey("GuestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Guest");
+                });
+
+            modelBuilder.Entity("DotnetHotel.Domain.Modules.Reservations.ReservationRoom", b =>
+                {
+                    b.HasOne("DotnetHotel.Domain.Modules.Reservations.Reservation", null)
+                        .WithMany("Rooms")
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DotnetHotel.Domain.Modules.Rooms.Room", "Room")
+                        .WithMany()
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Room");
+                });
+
             modelBuilder.Entity("DotnetHotel.Domain.Modules.Rooms.Room", b =>
                 {
                     b.HasOne("DotnetHotel.Domain.Modules.Rooms.RoomType", "RoomType")
@@ -615,6 +751,11 @@ namespace DotnetHotel.Infrastructure.Migrations
             modelBuilder.Entity("DotnetHotel.Domain.Modules.Employees.Employee", b =>
                 {
                     b.Navigation("TypeAssignments");
+                });
+
+            modelBuilder.Entity("DotnetHotel.Domain.Modules.Reservations.Reservation", b =>
+                {
+                    b.Navigation("Rooms");
                 });
 #pragma warning restore 612, 618
         }

@@ -4,6 +4,8 @@ import { ToastProvider } from './components/Toast';
 import { LoginPage } from './features/auth/LoginPage';
 import { useAuth } from './features/auth/AuthContext';
 import { EmployeeTypesPage, EmployeesPage, GuestsPage, RoomTypesPage, RoomsPage } from './features/management/ManagementPages';
+import { FloorLayoutPage } from './features/management/FloorLayoutPage';
+import { ReservationsPage } from './features/management/ReservationsPage';
 
 function App() {
   const { user, loading, signOut } = useAuth();
@@ -15,6 +17,9 @@ function App() {
     <Route path="/employee-types" element={user ? <AppShell onSignOut={signOut}><EmployeeTypesPage /></AppShell> : <Navigate to="/login" />} />
     <Route path="/rooms" element={user ? <AppShell onSignOut={signOut}><RoomsPage /></AppShell> : <Navigate to="/login" />} />
     <Route path="/room-types" element={user ? <AppShell onSignOut={signOut}><RoomTypesPage /></AppShell> : <Navigate to="/login" />} />
+    <Route path="/floors" element={user ? <AppShell onSignOut={signOut}><FloorLayoutPage /></AppShell> : <Navigate to="/login" />} />
+    <Route path="/reservations" element={user ? <AppShell onSignOut={signOut}><ReservationsPage /></AppShell> : <Navigate to="/login" />} />
+    <Route path="/reservations/new" element={user ? <AppShell onSignOut={signOut}><ReservationsPage /></AppShell> : <Navigate to="/login" />} />
     <Route path="*" element={<Navigate to={user ? '/guests' : '/login'} />} />
   </Routes></ToastProvider>;
 }

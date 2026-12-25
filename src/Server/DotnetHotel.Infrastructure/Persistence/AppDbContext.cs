@@ -1,6 +1,7 @@
 using DotnetHotel.Domain.Modules.Employees;
 using DotnetHotel.Domain.Modules.Guests;
 using DotnetHotel.Domain.Modules.Rooms;
+using DotnetHotel.Domain.Modules.Reservations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<EmployeeTypeAssignment> EmployeeTypeAssignments => Set<EmployeeTypeAssignment>();
     public DbSet<RoomType> RoomTypes => Set<RoomType>();
     public DbSet<Room> Rooms => Set<Room>();
+    public DbSet<Floor> Floors => Set<Floor>();
+    public DbSet<Reservation> Reservations => Set<Reservation>();
+    public DbSet<ReservationRoom> ReservationRooms => Set<ReservationRoom>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -114,6 +118,38 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
                 .WithMany()
                 .HasForeignKey(item => item.RoomTypeId)
                 .OnDelete(DeleteBehavior.Restrict);
+            entity.Property(item => item.GridRow).IsRequired();
+            entity.Property(item => item.GridColumn).IsRequired();
+        });
+
+        builder.Entity<Floor>(entity =>
+        {
+            entity.ToTable("floors", "room");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Name).HasMaxLength(200).IsRequired();
+            entity.HasIndex(item => item.Number).IsUnique();
+        });
+
+        builder.Entity<Reservation>(entity =>
+        {
+            entity.ToTable("reservations", "reservation");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Status).HasConversion<string>().HasMaxLength(30).IsRequired();
+            entity.Property(item => item.PaymentStatus).HasConversion<string>().HasMaxLength(30).IsRequired();
+            entity.Property(item => item.NightlyRate).HasPrecision(18, 2);
+            entity.Property(item => item.PaymentAmount).HasPrecision(18, 2);
+            entity.Property(item => item.TotalAmount).HasPrecision(18, 2);
+            entity.Property(item => item.Notes).HasMaxLength(4000);
+            entity.HasOne(item => item.Guest).WithMany().HasForeignKey(item => item.GuestId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasMany(item => item.Rooms).WithOne().HasForeignKey(item => item.ReservationId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(item => new { item.CheckInDate, item.CheckOutDate, item.Status });
+        });
+
+        builder.Entity<ReservationRoom>(entity =>
+        {
+            entity.ToTable("reservation_rooms", "reservation");
+            entity.HasKey(item => new { item.ReservationId, item.RoomId });
+            entity.HasOne(item => item.Room).WithMany().HasForeignKey(item => item.RoomId).OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.HasDefaultSchema("identity");
