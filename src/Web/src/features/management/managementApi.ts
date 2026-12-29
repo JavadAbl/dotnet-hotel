@@ -14,6 +14,8 @@ export type ReservationStatus = 'Draft' | 'Confirmed' | 'CheckedIn' | 'CheckedOu
 export type PaymentStatus = 'Pending' | 'PartiallyPaid' | 'Paid' | 'Refunded';
 export type ReservationRoom = { roomId: string; roomNumber: string; floor: number; roomTypeName: string; dailyRate: number };
 export type Reservation = { id: string; guestId: string; guestName: string; checkInDate: string; checkOutDate: string; status: ReservationStatus; paymentStatus: PaymentStatus; nightlyRate: number; paymentAmount: number; totalAmount: number; notes: string | null; rooms: ReservationRoom[]; createdAtUtc: string; updatedAtUtc: string };
+export type ReceptionRoom = { roomId: string; roomNumber: string; floor: number; roomTypeName: string; housekeepingStatus: HousekeepingStatus };
+export type ReceptionSituation = { reservationId: string; guestId: string; guestName: string; guestEmail: string; guestPhone: string | null; checkInDate: string; checkOutDate: string; status: ReservationStatus; paymentStatus: PaymentStatus; paymentAmount: number; totalAmount: number; rooms: ReceptionRoom[] };
 
 const query = (params: Record<string, string | number | boolean | undefined>) => {
   const values = Object.entries(params).filter(([, value]) => value !== undefined).map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
@@ -49,5 +51,6 @@ export function getFloorLayout() { return apiFetch<Floor[]>('/api/v1/floors/layo
 export function generateFloorLayout(input: { floors: { number: number; roomCount: number; name?: string | null }[] }) { return apiFetch<Floor[]>('/api/v1/floors/layout', { method: 'POST', body: JSON.stringify(input) }); }
 export function getAvailability(checkInDate: string, checkOutDate: string) { return apiFetch<AvailabilityFloor[]>(`/api/v1/reservations/availability${query({ checkInDate, checkOutDate })}`); }
 export function listReservations() { return apiFetch<Reservation[]>('/api/v1/reservations'); }
+export function listReceptionSituations() { return apiFetch<ReceptionSituation[]>('/api/v1/reception/situations'); }
 export function createReservation(input: { guestId: string; checkInDate: string; checkOutDate: string; roomIds: string[]; paymentAmount: number; paymentStatus: PaymentStatus; status: ReservationStatus; notes: string }) { return apiFetch<Reservation>('/api/v1/reservations', { method: 'POST', body: JSON.stringify(input) }); }
 export function setReservationStatus(id: string, status: ReservationStatus) { return apiFetch<Reservation>(`/api/v1/reservations/${id}/status?status=${encodeURIComponent(status)}`, { method: 'POST' }); }

@@ -1,5 +1,6 @@
 using DotnetHotel.Application.Auth;
 using DotnetHotel.Application.Common;
+using DotnetHotel.Application.Modules.Employees;
 
 namespace DotnetHotel.Application.Auth.Services;
 
@@ -8,7 +9,8 @@ public sealed class AuthService(
     IAccessTokenService accessTokenService,
     IRefreshTokenService refreshTokenService,
     IRefreshTokenStore refreshTokenStore,
-    IUnitOfWork unitOfWork) : IAuthService
+    IUnitOfWork unitOfWork,
+    IEmployeeRepository employeeRepository) : IAuthService
 {
     public async Task<AuthResult> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
     {
@@ -56,13 +58,16 @@ public sealed class AuthService(
         }
 
         var roles = await userAccountService.GetRolesAsync(user, cancellationToken);
-        return new CurrentUserDto(user.Id, user.Email, roles);
+        var employeeTypes = await employeeRepository.ListActiveEmployeeTypeNamesByIdentityUserIdAsync(user.Id, cancellationToken);
+        return new CurrentUserDto(user.Id, user.Email, roles, employeeTypes);
     }
 
     private async Task<AuthResult> IssueTokensAsync(UserAccount user, CancellationToken cancellationToken)
     {
         var roles = await userAccountService.GetRolesAsync(user, cancellationToken);
-        var accessToken = accessTokenService.CreateAccessToken(user.Id, user.Email, roles);
+        var employeeTypes = await employeeRepository.ListActiveEmployeeTypeNamesByIdentityUserIdAsync(user.Id, cancellationToken);
+        var tokenRoles = roles.Concat(employeeTypes.Select(type => $"EmployeeType:{type}")).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var accessToken = accessTokenService.CreateAccessToken(user.Id, user.Email, tokenRoles);
         var refreshToken = refreshTokenService.CreateRefreshToken();
         var createdAtUtc = DateTimeOffset.UtcNow;
         refreshTokenStore.Add(new RefreshTokenRecord(

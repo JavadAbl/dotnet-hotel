@@ -5,7 +5,7 @@ import type { CurrentUser } from './auth';
 export type AuthContextValue = {
   user: CurrentUser | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<CurrentUser>;
   signOut: () => Promise<void>;
 };
 

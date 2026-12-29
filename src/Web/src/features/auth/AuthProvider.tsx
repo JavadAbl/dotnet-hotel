@@ -13,7 +13,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const value = useMemo(() => ({
     user,
     loading,
-    signIn: async (email: string, password: string) => setUser(await loginAndLoad(email, password)),
+    signIn: async (email: string, password: string) => {
+      const signedInUser = await loginAndLoad(email, password);
+      setUser(signedInUser);
+      return signedInUser;
+    },
     signOut: async () => { await logout(); setUser(null); },
   }), [user, loading]);
 

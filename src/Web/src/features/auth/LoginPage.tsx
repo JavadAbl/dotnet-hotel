@@ -19,8 +19,8 @@ export function LoginPage() {
     setError('');
     setSubmitting(true);
     try {
-      await signIn(email, password);
-      navigate('/guests');
+      const signedInUser = await signIn(email, password);
+      navigate(signedInUser.employeeTypes.includes('Reception') ? '/reception' : '/guests');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Unable to sign in. Check your details and try again.');
     } finally {

@@ -28,6 +28,7 @@ public sealed class ReservationController(IReservationService service) : Control
         return CreatedAtAction(nameof(Get), new { id = reservation.Id }, reservation);
     }
 
+    [Authorize(Roles = "Admin,EmployeeType:Reception")]
     [HttpPost("api/v1/reservations/{id:guid}/status")]
     public async Task<ActionResult<ReservationDto>> SetStatus(Guid id, ReservationStatus status, CancellationToken cancellationToken)
         => Ok(await service.SetStatusAsync(id, status, cancellationToken));

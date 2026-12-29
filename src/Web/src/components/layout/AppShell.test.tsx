@@ -8,7 +8,7 @@ vi.mock('../../features/auth/AuthContext', () => ({ useAuth: vi.fn() }));
 
 describe('AppShell', () => {
   it('highlights the current management section', () => {
-    vi.mocked(useAuth).mockReturnValue({ user: { id: '1', email: 'admin@example.com', roles: ['Admin'] }, loading: false, signIn: vi.fn(), signOut: vi.fn() });
+    vi.mocked(useAuth).mockReturnValue({ user: { id: '1', email: 'admin@example.com', roles: ['Admin'], employeeTypes: [] }, loading: false, signIn: vi.fn(), signOut: vi.fn() });
 
     render(<MemoryRouter initialEntries={['/rooms']}><AppShell onSignOut={vi.fn()}><div>Room content</div></AppShell></MemoryRouter>);
 

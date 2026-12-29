@@ -1,6 +1,6 @@
 import { apiFetch, setAccessToken } from '../../api/client';
 
-export type CurrentUser = { id: string; email: string; roles: string[] };
+export type CurrentUser = { id: string; email: string; roles: string[]; employeeTypes: string[] };
 
 type AuthResponse = { accessToken: string; accessTokenExpiresAtUtc: string };
 

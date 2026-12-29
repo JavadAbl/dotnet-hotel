@@ -41,6 +41,17 @@ public sealed class EfEmployeeRepository(AppDbContext db) : IEmployeeRepository
     public Task<Employee?> FindByIdAsync(Guid id, CancellationToken cancellationToken)
         => db.Employees.Include(item => item.TypeAssignments).SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<string>> ListActiveEmployeeTypeNamesByIdentityUserIdAsync(string identityUserId, CancellationToken cancellationToken)
+        => await (from employee in db.Employees.AsNoTracking()
+                  where employee.IdentityUserId == identityUserId && employee.IsActive
+                  from assignment in employee.TypeAssignments
+                  join employeeType in db.EmployeeTypes.AsNoTracking() on assignment.EmployeeTypeId equals employeeType.Id
+                  where employeeType.IsActive
+                  orderby employeeType.Name
+                  select employeeType.Name)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
     public async Task<bool> AreActiveEmployeeTypesAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
     {
         var requested = ids.Distinct().ToArray();
