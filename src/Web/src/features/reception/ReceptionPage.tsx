@@ -54,7 +54,7 @@ export function ReceptionPage() {
   }, [all, search, view]);
 
   return <>
-    <PageHeader eyebrow="Front desk" title="Reception" description={`Today’s guest arrivals, in-house stays, departures, and room assignments · ${new Date(`${today}T00:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}`} action={<Button variant="secondary" onClick={() => void situations.refetch()} loading={situations.isFetching}><RefreshCw className="h-4 w-4" /> Refresh</Button>} />
+    <PageHeader title="Reception" description={`Today’s guest arrivals, in-house stays, departures, and room assignments · ${new Date(`${today}T00:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}`} action={<Button variant="secondary" onClick={() => void situations.refetch()} loading={situations.isFetching}><RefreshCw className="h-4 w-4" /> Refresh</Button>} />
 
     <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <Summary icon={CalendarDays} label="Arrivals today" value={arrivals.length} detail="Scheduled check-ins" tone="brand" />

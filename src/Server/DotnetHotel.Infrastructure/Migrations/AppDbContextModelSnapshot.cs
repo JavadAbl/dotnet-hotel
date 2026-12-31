@@ -205,6 +205,136 @@ namespace DotnetHotel.Infrastructure.Migrations
                     b.HasIndex("Email");
 
                     b.ToTable("guests", "guest");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000001"),
+                            Address = "1428 Willow Street, Seattle, WA 98101",
+                            CreatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DateOfBirth = new DateOnly(1988, 4, 12),
+                            Email = "olivia.bennett@example.com",
+                            IdentityDocumentNumber = "US-P-1842057",
+                            IdentityDocumentType = "Passport",
+                            IsActive = true,
+                            Name = "Olivia Bennett",
+                            Nationality = "American",
+                            Notes = "Prefers a quiet room.",
+                            Phone = "+1 202 555 0141",
+                            UpdatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000002"),
+                            Address = "Calle de Alcalá 84, Madrid 28009",
+                            CreatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DateOfBirth = new DateOnly(1979, 9, 3),
+                            Email = "mateo.silva@example.com",
+                            IdentityDocumentNumber = "ES-P-7294310",
+                            IdentityDocumentType = "Passport",
+                            IsActive = true,
+                            Name = "Mateo Silva",
+                            Nationality = "Spanish",
+                            Notes = "Returning guest.",
+                            Phone = "+34 612 555 018",
+                            UpdatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000003"),
+                            Address = "18 Elm Grove, London SW19 4HE",
+                            CreatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DateOfBirth = new DateOnly(1992, 1, 24),
+                            Email = "aisha.rahman@example.com",
+                            IdentityDocumentNumber = "GB-P-5082614",
+                            IdentityDocumentType = "Passport",
+                            IsActive = true,
+                            Name = "Aisha Rahman",
+                            Nationality = "British",
+                            Notes = "Late arrival expected.",
+                            Phone = "+44 20 7946 0284",
+                            UpdatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000004"),
+                            Address = "27 Rue des Lilas, Lyon 69003",
+                            CreatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DateOfBirth = new DateOnly(1985, 7, 16),
+                            Email = "lucas.martin@example.com",
+                            IdentityDocumentNumber = "FR-ID-3928175",
+                            IdentityDocumentType = "National ID",
+                            IsActive = true,
+                            Name = "Lucas Martin",
+                            Nationality = "French",
+                            Notes = "Business stay.",
+                            Phone = "+33 6 12 34 56 78",
+                            UpdatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000005"),
+                            Address = "509 Cedar Avenue, Vancouver, BC V6B 2W2",
+                            CreatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DateOfBirth = new DateOnly(1995, 11, 8),
+                            Email = "emma.chen@example.com",
+                            IdentityDocumentNumber = "CA-P-6419038",
+                            IdentityDocumentType = "Passport",
+                            IsActive = true,
+                            Name = "Emma Chen",
+                            Nationality = "Canadian",
+                            Notes = "Vegetarian breakfast requested.",
+                            Phone = "+1 415 555 0176",
+                            UpdatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000006"),
+                            Address = "731 North Clark Street, Chicago, IL 60610",
+                            CreatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DateOfBirth = new DateOnly(1972, 3, 29),
+                            Email = "noah.williams@example.com",
+                            IdentityDocumentNumber = "IL-DL-8204176",
+                            IdentityDocumentType = "Driver License",
+                            IsActive = true,
+                            Name = "Noah Williams",
+                            Nationality = "American",
+                            Notes = "Wheelchair accessible room requested.",
+                            Phone = "+1 312 555 0129",
+                            UpdatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000007"),
+                            Address = "12 Vitosha Boulevard, Sofia 1000",
+                            CreatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DateOfBirth = new DateOnly(1990, 6, 21),
+                            Email = "sofia.petrova@example.com",
+                            IdentityDocumentNumber = "BG-P-2746193",
+                            IdentityDocumentType = "Passport",
+                            IsActive = true,
+                            Name = "Sofia Petrova",
+                            Nationality = "Bulgarian",
+                            Notes = "Travelling with one child.",
+                            Phone = "+359 2 555 0148",
+                            UpdatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000008"),
+                            Address = "4 Marina Road, Lagos 101241",
+                            CreatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DateOfBirth = new DateOnly(1968, 12, 5),
+                            Email = "daniel.okafor@example.com",
+                            IdentityDocumentNumber = "NG-P-9136402",
+                            IdentityDocumentType = "Passport",
+                            IsActive = false,
+                            Name = "Daniel Okafor",
+                            Nationality = "Nigerian",
+                            Notes = "Corporate account guest.",
+                            Phone = "+234 1 555 0192",
+                            UpdatedAtUtc = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        });
                 });
 
             modelBuilder.Entity("DotnetHotel.Domain.Modules.Reservations.Reservation", b =>

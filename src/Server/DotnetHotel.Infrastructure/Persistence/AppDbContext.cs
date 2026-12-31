@@ -52,6 +52,135 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Property(item => item.IdentityDocumentNumber).HasMaxLength(200);
             entity.Property(item => item.Notes).HasMaxLength(4000);
             entity.HasIndex(item => item.Email);
+            entity.HasData(
+                new
+                {
+                    Id = Guid.Parse("20000000-0000-0000-0000-000000000001"),
+                    Name = "Olivia Bennett",
+                    Email = "olivia.bennett@example.com",
+                    Phone = (string?)"+1 202 555 0141",
+                    Nationality = (string?)"American",
+                    DateOfBirth = (DateOnly?)new DateOnly(1988, 4, 12),
+                    Address = (string?)"1428 Willow Street, Seattle, WA 98101",
+                    IdentityDocumentType = (string?)"Passport",
+                    IdentityDocumentNumber = (string?)"US-P-1842057",
+                    Notes = (string?)"Prefers a quiet room.",
+                    IsActive = true,
+                    CreatedAtUtc = SeedTimestamp,
+                    UpdatedAtUtc = SeedTimestamp
+                },
+                new
+                {
+                    Id = Guid.Parse("20000000-0000-0000-0000-000000000002"),
+                    Name = "Mateo Silva",
+                    Email = "mateo.silva@example.com",
+                    Phone = (string?)"+34 612 555 018",
+                    Nationality = (string?)"Spanish",
+                    DateOfBirth = (DateOnly?)new DateOnly(1979, 9, 3),
+                    Address = (string?)"Calle de Alcalá 84, Madrid 28009",
+                    IdentityDocumentType = (string?)"Passport",
+                    IdentityDocumentNumber = (string?)"ES-P-7294310",
+                    Notes = (string?)"Returning guest.",
+                    IsActive = true,
+                    CreatedAtUtc = SeedTimestamp,
+                    UpdatedAtUtc = SeedTimestamp
+                },
+                new
+                {
+                    Id = Guid.Parse("20000000-0000-0000-0000-000000000003"),
+                    Name = "Aisha Rahman",
+                    Email = "aisha.rahman@example.com",
+                    Phone = (string?)"+44 20 7946 0284",
+                    Nationality = (string?)"British",
+                    DateOfBirth = (DateOnly?)new DateOnly(1992, 1, 24),
+                    Address = (string?)"18 Elm Grove, London SW19 4HE",
+                    IdentityDocumentType = (string?)"Passport",
+                    IdentityDocumentNumber = (string?)"GB-P-5082614",
+                    Notes = (string?)"Late arrival expected.",
+                    IsActive = true,
+                    CreatedAtUtc = SeedTimestamp,
+                    UpdatedAtUtc = SeedTimestamp
+                },
+                new
+                {
+                    Id = Guid.Parse("20000000-0000-0000-0000-000000000004"),
+                    Name = "Lucas Martin",
+                    Email = "lucas.martin@example.com",
+                    Phone = (string?)"+33 6 12 34 56 78",
+                    Nationality = (string?)"French",
+                    DateOfBirth = (DateOnly?)new DateOnly(1985, 7, 16),
+                    Address = (string?)"27 Rue des Lilas, Lyon 69003",
+                    IdentityDocumentType = (string?)"National ID",
+                    IdentityDocumentNumber = (string?)"FR-ID-3928175",
+                    Notes = (string?)"Business stay.",
+                    IsActive = true,
+                    CreatedAtUtc = SeedTimestamp,
+                    UpdatedAtUtc = SeedTimestamp
+                },
+                new
+                {
+                    Id = Guid.Parse("20000000-0000-0000-0000-000000000005"),
+                    Name = "Emma Chen",
+                    Email = "emma.chen@example.com",
+                    Phone = (string?)"+1 415 555 0176",
+                    Nationality = (string?)"Canadian",
+                    DateOfBirth = (DateOnly?)new DateOnly(1995, 11, 8),
+                    Address = (string?)"509 Cedar Avenue, Vancouver, BC V6B 2W2",
+                    IdentityDocumentType = (string?)"Passport",
+                    IdentityDocumentNumber = (string?)"CA-P-6419038",
+                    Notes = (string?)"Vegetarian breakfast requested.",
+                    IsActive = true,
+                    CreatedAtUtc = SeedTimestamp,
+                    UpdatedAtUtc = SeedTimestamp
+                },
+                new
+                {
+                    Id = Guid.Parse("20000000-0000-0000-0000-000000000006"),
+                    Name = "Noah Williams",
+                    Email = "noah.williams@example.com",
+                    Phone = (string?)"+1 312 555 0129",
+                    Nationality = (string?)"American",
+                    DateOfBirth = (DateOnly?)new DateOnly(1972, 3, 29),
+                    Address = (string?)"731 North Clark Street, Chicago, IL 60610",
+                    IdentityDocumentType = (string?)"Driver License",
+                    IdentityDocumentNumber = (string?)"IL-DL-8204176",
+                    Notes = (string?)"Wheelchair accessible room requested.",
+                    IsActive = true,
+                    CreatedAtUtc = SeedTimestamp,
+                    UpdatedAtUtc = SeedTimestamp
+                },
+                new
+                {
+                    Id = Guid.Parse("20000000-0000-0000-0000-000000000007"),
+                    Name = "Sofia Petrova",
+                    Email = "sofia.petrova@example.com",
+                    Phone = (string?)"+359 2 555 0148",
+                    Nationality = (string?)"Bulgarian",
+                    DateOfBirth = (DateOnly?)new DateOnly(1990, 6, 21),
+                    Address = (string?)"12 Vitosha Boulevard, Sofia 1000",
+                    IdentityDocumentType = (string?)"Passport",
+                    IdentityDocumentNumber = (string?)"BG-P-2746193",
+                    Notes = (string?)"Travelling with one child.",
+                    IsActive = true,
+                    CreatedAtUtc = SeedTimestamp,
+                    UpdatedAtUtc = SeedTimestamp
+                },
+                new
+                {
+                    Id = Guid.Parse("20000000-0000-0000-0000-000000000008"),
+                    Name = "Daniel Okafor",
+                    Email = "daniel.okafor@example.com",
+                    Phone = (string?)"+234 1 555 0192",
+                    Nationality = (string?)"Nigerian",
+                    DateOfBirth = (DateOnly?)new DateOnly(1968, 12, 5),
+                    Address = (string?)"4 Marina Road, Lagos 101241",
+                    IdentityDocumentType = (string?)"Passport",
+                    IdentityDocumentNumber = (string?)"NG-P-9136402",
+                    Notes = (string?)"Corporate account guest.",
+                    IsActive = false,
+                    CreatedAtUtc = SeedTimestamp,
+                    UpdatedAtUtc = SeedTimestamp
+                });
         });
 
         builder.Entity<EmployeeType>(entity =>
