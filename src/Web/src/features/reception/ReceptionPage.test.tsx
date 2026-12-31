@@ -63,7 +63,8 @@ describe('ReceptionPage', () => {
   it('lets reception check in a confirmed guest and refreshes the table', async () => {
     renderPage();
 
-    fireEvent.click(await screen.findByRole('button', { name: /Check in/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Actions menu/i }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Check in/i }));
 
     await waitFor(() => expect(setReservationStatus).toHaveBeenCalledWith('reservation-1', 'CheckedIn'));
     expect(await screen.findByText('Guest checked in.')).toBeInTheDocument();
