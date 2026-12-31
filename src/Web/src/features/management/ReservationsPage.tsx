@@ -95,6 +95,8 @@ export function ReservationsPage() {
   const guestSearchIsPending = guestSearch !== debouncedGuestSearch;
   const nights = stayNights(checkInDate, checkOutDate);
   const finalPrice = (selectedRoom?.dailyRate ?? 0) * nights;
+  const roomForSelectedDates = availability.data?.flatMap(floor => floor.rooms).find(room => room.id === selectedRoom?.id);
+  const selectedRoomIsAvailable = Boolean(roomForSelectedDates?.isAvailable && !availability.isFetching && !availability.error);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => setDebouncedGuestSearch(guestSearch), 300);
@@ -109,7 +111,7 @@ export function ReservationsPage() {
   }, [client, selectedRoom]);
 
   function openReservation(room: AvailabilityRoom) {
-    if (!room.isAvailable) return;
+    if (room.housekeepingStatus !== 'Available') return;
     setSelectedRoom(room);
     setSelectedGuest(null);
     setGuestSearch('');
@@ -128,21 +130,14 @@ export function ReservationsPage() {
 
   function submitReservation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedRoom || !selectedGuest || !datesAreValid) return;
+    if (!selectedRoom || !selectedGuest || !datesAreValid || !selectedRoomIsAvailable) return;
     save.mutate({ room: selectedRoom, guestId: selectedGuest.value, checkInDate, checkOutDate, notes });
   }
 
   return <>
-    <PageHeader title="Reservations" description="Choose your stay dates, then select an available room to assign a guest and confirm the reservation." />
+    <PageHeader title="Reservations" description="Select an available room, set your stay dates, then choose a guest to confirm the reservation." />
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
       <div className="space-y-6">
-        <Card className="p-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Check-in" htmlFor="reservation-check-in"><Input id="reservation-check-in" type="date" value={checkInDate} onChange={event => setCheckInDate(event.target.value)} /></Field>
-            <Field label="Check-out" htmlFor="reservation-check-out"><Input id="reservation-check-out" type="date" value={checkOutDate} onChange={event => setCheckOutDate(event.target.value)} /></Field>
-          </div>
-          {!datesAreValid && <p className="mt-3 text-sm font-medium text-red-600" role="alert">Check-out must be after check-in.</p>}
-        </Card>
         {availability.isLoading && <Card className="p-5"><p className="text-sm text-slate-500">Loading room availability…</p></Card>}
         {availability.error && <Card className="p-5"><p className="text-sm font-medium text-red-600" role="alert">Could not load room availability. Please try again.</p><Button className="mt-3" variant="secondary" buttonSize="sm" onClick={() => void availability.refetch()}>Retry</Button></Card>}
         {availability.data?.length === 0 && <Card className="p-5"><p className="text-sm text-slate-500">No floors are available for the selected dates.</p></Card>}
@@ -155,15 +150,15 @@ export function ReservationsPage() {
             {floor.rooms.map(room => <button
               type="button"
               key={room.id}
-              disabled={!room.isAvailable}
+              disabled={room.housekeepingStatus !== 'Available'}
               onClick={() => openReservation(room)}
-              aria-label={room.isAvailable ? `Reserve room ${room.roomNumber}` : `Room ${room.roomNumber} unavailable`}
-              className={`rounded-2xl border p-3 text-left transition ${room.isAvailable ? 'border-emerald-200 bg-emerald-50/50 hover:border-emerald-400 hover:shadow-sm' : 'border-slate-200 bg-slate-100 opacity-60'}`}
+              aria-label={room.isAvailable ? `Reserve room ${room.roomNumber}` : room.housekeepingStatus === 'Available' ? `Change dates for room ${room.roomNumber}` : `Room ${room.roomNumber} unavailable`}
+              className={`rounded-2xl border p-3 text-left transition ${room.isAvailable ? 'border-emerald-200 bg-emerald-50/50 hover:border-emerald-400 hover:shadow-sm' : room.housekeepingStatus === 'Available' ? 'border-amber-200 bg-amber-50/50 hover:border-amber-400 hover:shadow-sm' : 'border-slate-200 bg-slate-100 opacity-60'}`}
             >
-              <div className="flex items-center justify-between"><span className="text-lg font-extrabold text-slate-950">{room.roomNumber}</span><span className={`h-2.5 w-2.5 rounded-full ${room.isAvailable ? 'bg-emerald-500' : 'bg-slate-400'}`} /></div>
+              <div className="flex items-center justify-between"><span className="text-lg font-extrabold text-slate-950">{room.roomNumber}</span><span className={`h-2.5 w-2.5 rounded-full ${room.isAvailable ? 'bg-emerald-500' : room.housekeepingStatus === 'Available' ? 'bg-amber-500' : 'bg-slate-400'}`} /></div>
               <p className="mt-3 truncate text-xs font-semibold text-slate-500">{room.roomTypeName}</p>
               <p className="mt-1 text-xs font-bold text-brand-700">{room.dailyRate.toFixed(2)} / night</p>
-              <p className="mt-1 text-[11px] text-slate-400">{room.isAvailable ? 'Available · Select to reserve' : room.housekeepingStatus === 'Available' ? 'Unavailable for these dates' : room.housekeepingStatus}</p>
+              <p className="mt-1 text-[11px] text-slate-400">{room.isAvailable ? 'Available · Select to reserve' : room.housekeepingStatus === 'Available' ? 'Booked for these dates · Select to change dates' : room.housekeepingStatus}</p>
             </button>)}
           </div>
         </Card>)}
@@ -183,13 +178,20 @@ export function ReservationsPage() {
       onClose={closeReservation}
       closeDisabled={save.isPending}
       size="lg"
-      footer={<div className="flex justify-end gap-3"><Button type="button" variant="secondary" onClick={closeReservation} disabled={save.isPending}>Cancel</Button><Button type="submit" form="reservation-form" loading={save.isPending} disabled={!selectedGuest || !datesAreValid}>Confirm reservation</Button></div>}
+      footer={<div className="flex justify-end gap-3"><Button type="button" variant="secondary" onClick={closeReservation} disabled={save.isPending}>Cancel</Button><Button type="submit" form="reservation-form" loading={save.isPending} disabled={!selectedGuest || !datesAreValid || !selectedRoomIsAvailable}>Confirm reservation</Button></div>}
     >
       {selectedRoom && <form id="reservation-form" className="space-y-5" onSubmit={submitReservation}>
-            <div className="grid gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-3">
-              <div><p className="text-xs font-semibold text-slate-500">Check-in</p><p className="mt-1 text-sm font-bold text-slate-900">{checkInDate}</p></div>
-              <div><p className="text-xs font-semibold text-slate-500">Check-out</p><p className="mt-1 text-sm font-bold text-slate-900">{checkOutDate}</p></div>
-              <div><p className="text-xs font-semibold text-slate-500">Stay total</p><p className="mt-1 text-sm font-bold text-brand-700">{finalPrice.toFixed(2)} · {nights} {nights === 1 ? 'night' : 'nights'}</p></div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Check-in" htmlFor="reservation-check-in"><Input id="reservation-check-in" type="date" value={checkInDate} onChange={event => setCheckInDate(event.target.value)} /></Field>
+              <Field label="Check-out" htmlFor="reservation-check-out"><Input id="reservation-check-out" type="date" value={checkOutDate} onChange={event => setCheckOutDate(event.target.value)} /></Field>
+            </div>
+            {!datesAreValid && <p className="text-sm font-medium text-red-600" role="alert">Check-out must be after check-in.</p>}
+            {datesAreValid && availability.isFetching && <p className="text-sm text-slate-500" role="status">Checking room availability…</p>}
+            {datesAreValid && !availability.isFetching && availability.error && <p className="text-sm font-medium text-red-600" role="alert">Could not verify room availability. Try changing the dates or close the dialog and select the room again.</p>}
+            {datesAreValid && !availability.isFetching && !availability.error && availability.data && !selectedRoomIsAvailable && <p className="text-sm font-medium text-red-600" role="alert">Room {selectedRoom.roomNumber} is unavailable for these dates. Choose different dates or close the dialog to select another room.</p>}
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <p className="text-xs font-semibold text-slate-500">Stay total</p>
+              <p className="mt-1 text-sm font-bold text-brand-700">{finalPrice.toFixed(2)} · {nights} {nights === 1 ? 'night' : 'nights'}</p>
             </div>
 
             <Field label="Guest" htmlFor="reservation-guest" hint="Search by guest name or passport number, then press Enter to select.">

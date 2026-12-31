@@ -4,11 +4,12 @@ import { CalendarDays, Check, CircleDollarSign, Clock3, DoorOpen, RefreshCw, Sea
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { DataGrid, type DataGridAction, type DataGridColumn } from '../../components/DataGrid';
 import { ErrorState } from '../../components/Feedback';
 import { Input } from '../../components/FormControls';
 import { PageHeader } from '../../components/PageHeader';
 import { useToast } from '../../components/ToastContext';
-import { listReceptionSituations, setReservationStatus, type ReservationStatus } from '../management/managementApi';
+import { listReceptionSituations, setReservationStatus, type ReceptionSituation, type ReservationStatus } from '../management/managementApi';
 
 type View = 'Today' | 'Arrivals' | 'In-house' | 'Departures' | 'All';
 
@@ -52,6 +53,23 @@ export function ReceptionPage() {
       return matchesView && matchesSearch;
     }).sort((left, right) => left.checkInDate.localeCompare(right.checkInDate) || left.guestName.localeCompare(right.guestName));
   }, [all, search, view]);
+  const columns: DataGridColumn<ReceptionSituation>[] = [
+    { id: 'guest', header: 'Guest', render: item => <><p className="font-bold text-slate-900">{item.guestName}</p><p className="mt-1 text-xs text-slate-500">{item.guestPhone ?? item.guestEmail}</p>{item.guestPhone && <p className="mt-0.5 text-xs text-slate-400">{item.guestEmail}</p>}</> },
+    { id: 'rooms', header: 'Rooms', render: item => <div className="space-y-2">{item.rooms.map(room => <div key={room.roomId} className="min-w-48 rounded-xl border border-slate-200 bg-white px-3 py-2"><span className="font-bold text-slate-900">Room {room.roomNumber}</span><p className="mt-1 text-xs text-slate-500">Floor {room.floor} · {room.roomTypeName}</p></div>)}</div> },
+    { id: 'stay', header: 'Stay', className: 'whitespace-nowrap', render: item => <><p className="text-sm font-semibold text-slate-800">{dateLabel(item.checkInDate)} – {dateLabel(item.checkOutDate)}</p><p className="mt-1 text-xs text-slate-400">{item.checkInDate === today ? 'Arriving today' : item.checkOutDate === today ? 'Departing today' : 'Guest stay'}</p></> },
+    { id: 'reservation', header: 'Reservation', render: item => <Badge tone={statusTone(item.status)}>{item.status}</Badge> },
+    { id: 'payment', header: 'Payment', render: item => <><Badge tone={statusTone(item.paymentStatus)}>{item.paymentStatus}</Badge><p className="mt-1 text-xs text-slate-400">Paid {money(item.paymentAmount)}</p></> },
+    { id: 'balance', header: 'Balance', headerClassName: 'text-right', className: 'whitespace-nowrap text-right', render: item => <><p className="font-bold text-slate-900">{money(Math.max(0, item.totalAmount - item.paymentAmount))}</p><p className="mt-1 text-xs text-slate-400">of {money(item.totalAmount)}</p></> },
+  ];
+  const getReceptionActions = (item: ReceptionSituation): DataGridAction<ReceptionSituation>[] => {
+    if (item.status === 'Confirmed') {
+      return [{ id: 'check-in', label: 'Check in', icon: <Check className="h-4 w-4" />, loading: status.isPending, onSelect: row => status.mutate({ id: row.reservationId, next: 'CheckedIn' }) }];
+    }
+    if (item.status === 'CheckedIn') {
+      return [{ id: 'check-out', label: 'Check out', icon: <DoorOpen className="h-4 w-4" />, loading: status.isPending, onSelect: row => status.mutate({ id: row.reservationId, next: 'CheckedOut' }) }];
+    }
+    return [];
+  };
 
   return <>
     <PageHeader title="Reception" description={`Today’s guest arrivals, in-house stays, departures, and room assignments · ${new Date(`${today}T00:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}`} action={<Button variant="secondary" onClick={() => void situations.refetch()} loading={situations.isFetching}><RefreshCw className="h-4 w-4" /> Refresh</Button>} />
@@ -83,19 +101,8 @@ export function ReceptionPage() {
       {situations.isLoading ? <div className="space-y-3 p-5"><div className="h-12 animate-pulse rounded-xl bg-slate-100" /><div className="h-12 animate-pulse rounded-xl bg-slate-100" /><div className="h-12 animate-pulse rounded-xl bg-slate-100" /></div>
         : situations.error ? <ErrorState error={situations.error} onRetry={() => void situations.refetch()} />
           : filtered.length === 0 ? <div className="px-5 py-14 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500"><Clock3 className="h-5 w-5" /></div><h3 className="mt-4 text-base font-bold text-slate-900">No guest stays found</h3><p className="mt-1 text-sm text-slate-500">{search ? 'Try a different guest name or room number.' : `There are no ${view.toLowerCase()} stays to show.`}</p></div>
-            : <div className="overflow-x-auto">
-              <table className="w-full min-w-[1040px] text-left">
-                <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500"><tr><th className="px-5 py-3">Guest</th><th className="px-5 py-3">Rooms</th><th className="px-5 py-3">Stay</th><th className="px-5 py-3">Reservation</th><th className="px-5 py-3">Payment</th><th className="px-5 py-3 text-right">Balance</th><th className="px-5 py-3 text-right">Action</th></tr></thead>
-                <tbody className="divide-y divide-slate-100">{filtered.map(item => <tr key={item.reservationId} className="align-top transition hover:bg-slate-50/70">
-                  <td className="px-5 py-4"><p className="font-bold text-slate-900">{item.guestName}</p><p className="mt-1 text-xs text-slate-500">{item.guestPhone ?? item.guestEmail}</p>{item.guestPhone && <p className="mt-0.5 text-xs text-slate-400">{item.guestEmail}</p>}</td>
-                  <td className="px-5 py-4"><div className="space-y-2">{item.rooms.map(room => <div key={room.roomId} className="min-w-48 rounded-xl border border-slate-200 bg-white px-3 py-2"><div className="flex items-center justify-between gap-3"><span className="font-bold text-slate-900">Room {room.roomNumber}</span><Badge tone={statusTone(room.housekeepingStatus)}>{room.housekeepingStatus}</Badge></div><p className="mt-1 text-xs text-slate-500">Floor {room.floor} · {room.roomTypeName}</p></div>)}</div></td>
-                  <td className="whitespace-nowrap px-5 py-4"><p className="text-sm font-semibold text-slate-800">{dateLabel(item.checkInDate)} – {dateLabel(item.checkOutDate)}</p><p className="mt-1 text-xs text-slate-400">{item.checkInDate === today ? 'Arriving today' : item.checkOutDate === today ? 'Departing today' : 'Guest stay'}</p></td>
-                  <td className="px-5 py-4"><Badge tone={statusTone(item.status)}>{item.status}</Badge></td>
-                  <td className="px-5 py-4"><Badge tone={statusTone(item.paymentStatus)}>{item.paymentStatus}</Badge><p className="mt-1 text-xs text-slate-400">Paid {money(item.paymentAmount)}</p></td>
-                  <td className="whitespace-nowrap px-5 py-4 text-right"><p className="font-bold text-slate-900">{money(Math.max(0, item.totalAmount - item.paymentAmount))}</p><p className="mt-1 text-xs text-slate-400">of {money(item.totalAmount)}</p></td>
-                  <td className="px-5 py-4 text-right">{item.status === 'Confirmed' ? <Button buttonSize="sm" loading={status.isPending} onClick={() => status.mutate({ id: item.reservationId, next: 'CheckedIn' })}><Check className="h-4 w-4" /> Check in</Button> : item.status === 'CheckedIn' ? <Button variant="secondary" buttonSize="sm" loading={status.isPending} onClick={() => status.mutate({ id: item.reservationId, next: 'CheckedOut' })}>Check out</Button> : <span className="text-xs text-slate-400">—</span>}</td>
-                </tr>)}</tbody>
-              </table>
+            : <div>
+              <DataGrid caption="Reception guest stays" tableClassName="min-w-[1040px]" headerClassName="bg-slate-50" headerCellClassName="px-5 py-3" cellClassName="align-top" rows={filtered} columns={columns} getRowKey={item => item.reservationId} actions={{ mode: 'menu', label: 'Actions', headerClassName: 'px-5 py-3 text-right', cellClassName: 'align-top', getActions: getReceptionActions }} />
               <div className="border-t border-slate-100 px-5 py-3 text-xs font-medium text-slate-500">Showing {filtered.length} {filtered.length === 1 ? 'reservation' : 'reservations'}</div>
             </div>}
     </Card>
