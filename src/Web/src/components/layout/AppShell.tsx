@@ -78,7 +78,7 @@ export function AppShell({ children, onSignOut }: { children: ReactNode; onSignO
     {mobileOpen && <div className="fixed inset-0 z-50 lg:hidden"><button className="absolute inset-0 bg-slate-950/50" aria-label="Close navigation" onClick={() => setMobileOpen(false)} /><div className="absolute inset-y-0 left-0 w-80 max-w-[calc(100vw-3rem)]"><div className="absolute right-3 top-3 z-10"><IconButton label="Close navigation" className="text-slate-300 hover:bg-white/10 hover:text-white" onClick={() => setMobileOpen(false)}><X className="h-5 w-5" /></IconButton></div><Sidebar onSignOut={onSignOut} onNavigate={() => setMobileOpen(false)} /></div></div>}
     <div className="lg:pl-72">
       <div className="border-b border-slate-200/80 bg-slate-100/85 px-4 py-3 lg:hidden"><IconButton label="Open navigation" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></IconButton></div>
-      <main className="mx-auto max-w-[1500px] px-4 py-7 sm:px-6 lg:px-10 lg:py-10">{children}</main>
+      <main className="mx-auto max-w-[1500px] px-4 py-7 sm:px-6 lg:px-10 lg:py-4">{children}</main>
     </div>
   </div>;
 }
