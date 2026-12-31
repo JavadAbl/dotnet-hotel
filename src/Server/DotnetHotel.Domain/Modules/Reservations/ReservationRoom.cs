@@ -14,6 +14,12 @@ public sealed class ReservationRoom
         DailyRate = decimal.Round(dailyRate, 2, MidpointRounding.AwayFromZero);
     }
 
+    public ReservationRoom(Guid reservationId, Room room, decimal dailyRate = 0m)
+        : this(reservationId, room?.Id ?? throw new ArgumentNullException(nameof(room)), dailyRate)
+    {
+        Room = room;
+    }
+
     public Guid ReservationId { get; private set; }
     public Guid RoomId { get; private set; }
     public decimal DailyRate { get; private set; }

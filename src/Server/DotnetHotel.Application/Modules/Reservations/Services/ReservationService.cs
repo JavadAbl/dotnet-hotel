@@ -54,11 +54,18 @@ public sealed class ReservationService(IReservationRepository reservationReposit
         if (rooms.Any(room => room.RoomType is null)) throw new InvalidOperationException("One or more selected rooms do not have a room type and cannot be priced.");
         var nightlyRate = rooms.Sum(room => room.RoomType!.DailyRate);
         var reservation = new Reservation(guest.Id, request.CheckInDate, request.CheckOutDate, nightlyRate, request.Notes);
-        foreach (var room in rooms) reservation.AddRoom(room.Id, room.RoomType!.DailyRate);
+        foreach (var room in rooms) reservation.AddRoom(room, room.RoomType!.DailyRate);
         reservation.SetStatus(request.Status);
         reservation.UpdatePayment(request.PaymentAmount, request.PaymentStatus);
         reservationRepository.Add(reservation);
-        var urgentNotifications = await housekeepingService.MarkRoomsUrgentAsync(request.RoomIds, cancellationToken);
+        IReadOnlyCollection<HousekeepingUrgentNotification> urgentNotifications = BlockingStatuses.Contains(request.Status)
+            ? await housekeepingService.MarkRoomsUrgentAsync(request.RoomIds, cancellationToken)
+            : Array.Empty<HousekeepingUrgentNotification>();
+        if (request.Status == ReservationStatus.CheckedOut)
+        {
+            await housekeepingService.CreateCheckoutTasksAsync(reservation, cancellationToken);
+        }
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
         await housekeepingService.SendUrgentNotificationsAsync(urgentNotifications, cancellationToken);
         return await GetAsync(reservation.Id, cancellationToken);
@@ -67,7 +74,13 @@ public sealed class ReservationService(IReservationRepository reservationReposit
     public async Task<ReservationDto> SetStatusAsync(Guid id, ReservationStatus status, CancellationToken cancellationToken)
     {
         var reservation = await reservationRepository.FindByIdAsync(id, cancellationToken) ?? throw new ResourceNotFoundException("Reservation", id);
-        var checkingOut = status == ReservationStatus.CheckedOut && reservation.Status != ReservationStatus.CheckedOut;
+        if (status == ReservationStatus.CheckedOut
+            && reservation.Status is not ReservationStatus.CheckedIn and not ReservationStatus.CheckedOut)
+        {
+            throw new InvalidOperationException("Only a checked-in reservation can be checked out.");
+        }
+
+        var checkingOut = status == ReservationStatus.CheckedOut && reservation.Status == ReservationStatus.CheckedIn;
         reservation.SetStatus(status);
         if (checkingOut) await housekeepingService.CreateCheckoutTasksAsync(reservation, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);

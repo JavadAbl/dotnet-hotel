@@ -123,7 +123,11 @@ public sealed class HousekeepingService(
 
         foreach (var reservationRoom in reservation.Rooms)
         {
-            reservationRoom.Room?.ChangeStatus(HousekeepingStatus.Available);
+            if (reservationRoom.Room is { HousekeepingStatus: not HousekeepingStatus.Maintenance } room)
+            {
+                room.ChangeStatus(HousekeepingStatus.Available);
+            }
+
             if (await repository.CheckoutTaskExistsAsync(reservation.Id, reservationRoom.RoomId, cancellationToken)) continue;
 
             var assignee = ChooseNextCleaner(cleaners, lastAssignedEmployeeId);

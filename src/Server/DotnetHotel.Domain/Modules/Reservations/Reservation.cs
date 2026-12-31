@@ -48,6 +48,14 @@ public sealed class Reservation
         RecalculateTotal();
     }
 
+    public void AddRoom(Room room, decimal dailyRate)
+    {
+        ArgumentNullException.ThrowIfNull(room);
+        if (dailyRate < 0) throw new ArgumentOutOfRangeException(nameof(dailyRate));
+        if (Rooms.All(item => item.RoomId != room.Id)) Rooms.Add(new ReservationRoom(Id, room, dailyRate));
+        RecalculateTotal();
+    }
+
     public void UpdatePayment(decimal amount, PaymentStatus status)
     {
         if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
