@@ -15,6 +15,7 @@ vi.mock('./features/management/ManagementPages', () => ({
 vi.mock('./features/management/FloorLayoutPage', () => ({ FloorLayoutPage: () => <div>Floor layout workspace</div> }));
 vi.mock('./features/management/ReservationsPage', () => ({ ReservationsPage: () => <div>Reservations workspace</div> }));
 vi.mock('./features/reception/ReceptionPage', () => ({ ReceptionPage: () => <div>Reception workspace</div> }));
+vi.mock('./features/housekeeping/HousekeepingPage', () => ({ HousekeepingPage: () => <div>Housekeeping workspace</div> }));
 
 describe('application role routes', () => {
   it('lets Admins open Reception without a Reception employee type', () => {
@@ -38,6 +39,22 @@ describe('application role routes', () => {
 
     expect(screen.getByText('Guests workspace')).toBeInTheDocument();
     expect(screen.queryByText('Reception workspace')).not.toBeInTheDocument();
+  });
+
+  it('routes Room Cleaners to a dedicated housekeeping workspace', () => {
+    renderAt('/guests', { id: 'cleaner-1', email: 'cleaner@example.com', roles: [], employeeTypes: ['Room Cleaner'] });
+
+    expect(screen.getByText('Housekeeping workspace')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Cleaning tasks/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Guests/i })).not.toBeInTheDocument();
+  });
+
+  it('allows Reception to open the shared housekeeping workspace', () => {
+    renderAt('/housekeeping', { id: 'reception-1', email: 'reception@example.com', roles: [], employeeTypes: ['Reception'] });
+
+    expect(screen.getByText('Housekeeping workspace')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Reception desk/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Cleaning tasks/i })).toBeInTheDocument();
   });
 });
 

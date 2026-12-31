@@ -69,6 +69,7 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) :
         var statusCode = exception switch
         {
             UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
+            DotnetHotel.Application.Common.ForbiddenAccessException => StatusCodes.Status403Forbidden,
             DotnetHotel.Application.Common.ResourceNotFoundException => StatusCodes.Status404NotFound,
             ArgumentException => StatusCodes.Status400BadRequest,
             InvalidOperationException => StatusCodes.Status400BadRequest,

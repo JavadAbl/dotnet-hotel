@@ -15,4 +15,14 @@ describe('AppShell', () => {
     expect(screen.getByText('Room content')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Rooms/i })).toHaveClass('bg-white/12');
   });
+
+  it('shows only housekeeping navigation to Room Cleaners', () => {
+    vi.mocked(useAuth).mockReturnValue({ user: { id: 'cleaner', email: 'cleaner@example.com', roles: [], employeeTypes: ['Room Cleaner'] }, loading: false, signIn: vi.fn(), signOut: vi.fn() });
+
+    render(<MemoryRouter initialEntries={['/housekeeping']}><AppShell onSignOut={vi.fn()}><div>Tasks</div></AppShell></MemoryRouter>);
+
+    expect(screen.getByRole('link', { name: /Cleaning tasks/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Guests/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Reception desk/i })).not.toBeInTheDocument();
+  });
 });

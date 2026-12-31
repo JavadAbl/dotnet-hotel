@@ -2,6 +2,7 @@ using DotnetHotel.Domain.Modules.Employees;
 using DotnetHotel.Domain.Modules.Guests;
 using DotnetHotel.Domain.Modules.Rooms;
 using DotnetHotel.Domain.Modules.Reservations;
+using DotnetHotel.Domain.Modules.Housekeeping;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Floor> Floors => Set<Floor>();
     public DbSet<Reservation> Reservations => Set<Reservation>();
     public DbSet<ReservationRoom> ReservationRooms => Set<ReservationRoom>();
+    public DbSet<HousekeepingTask> HousekeepingTasks => Set<HousekeepingTask>();
+    public DbSet<WebPushSubscription> WebPushSubscriptions => Set<WebPushSubscription>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -281,6 +284,36 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.HasKey(item => new { item.ReservationId, item.RoomId });
             entity.Property(item => item.DailyRate).HasPrecision(18, 2).IsRequired();
             entity.HasOne(item => item.Room).WithMany().HasForeignKey(item => item.RoomId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<HousekeepingTask>(entity =>
+        {
+            entity.ToTable("tasks", "housekeeping");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Type).HasConversion<string>().HasMaxLength(30).IsRequired();
+            entity.Property(item => item.Description).HasMaxLength(4000).IsRequired();
+            entity.Property(item => item.Status).HasConversion<string>().HasMaxLength(30).IsRequired();
+            entity.Property(item => item.CreatedByUserId).HasMaxLength(450);
+            entity.HasIndex(item => new { item.ReservationId, item.RoomId })
+                .IsUnique()
+                .HasFilter("\"ReservationId\" IS NOT NULL AND \"RoomId\" IS NOT NULL");
+            entity.HasIndex(item => new { item.AssignedEmployeeId, item.Status, item.IsUrgent });
+            entity.HasOne(item => item.Room).WithMany().HasForeignKey(item => item.RoomId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(item => item.AssignedEmployee).WithMany().HasForeignKey(item => item.AssignedEmployeeId).OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne<Reservation>().WithMany().HasForeignKey(item => item.ReservationId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<WebPushSubscription>(entity =>
+        {
+            entity.ToTable("web_push_subscriptions", "housekeeping");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.UserId).HasMaxLength(450).IsRequired();
+            entity.Property(item => item.Endpoint).HasMaxLength(2048).IsRequired();
+            entity.Property(item => item.P256dh).HasMaxLength(512).IsRequired();
+            entity.Property(item => item.Auth).HasMaxLength(512).IsRequired();
+            entity.HasIndex(item => item.Endpoint).IsUnique();
+            entity.HasIndex(item => item.UserId);
+            entity.HasOne<IdentityUser>().WithMany().HasForeignKey(item => item.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.HasDefaultSchema("identity");

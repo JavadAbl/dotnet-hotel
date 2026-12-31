@@ -1,12 +1,13 @@
 using DotnetHotel.Application.Common;
 using DotnetHotel.Application.Modules.Guests;
+using DotnetHotel.Application.Modules.Housekeeping;
 using DotnetHotel.Application.Modules.Rooms;
 using DotnetHotel.Domain.Modules.Reservations;
 using DotnetHotel.Domain.Modules.Rooms;
 
 namespace DotnetHotel.Application.Modules.Reservations.Services;
 
-public sealed class ReservationService(IReservationRepository reservationRepository, IRoomRepository roomRepository, IFloorRepository floorRepository, IGuestRepository guestRepository, IUnitOfWork unitOfWork) : IReservationService
+public sealed class ReservationService(IReservationRepository reservationRepository, IRoomRepository roomRepository, IFloorRepository floorRepository, IGuestRepository guestRepository, IHousekeepingService housekeepingService, IUnitOfWork unitOfWork) : IReservationService
 {
     private static readonly ReservationStatus[] BlockingStatuses = [ReservationStatus.Draft, ReservationStatus.Confirmed, ReservationStatus.CheckedIn];
 
@@ -15,6 +16,7 @@ public sealed class ReservationService(IReservationRepository reservationReposit
         if (checkOutDate <= checkInDate) throw new ArgumentException("Check-out must be after check-in.");
         var rooms = await roomRepository.ListAllAsync(cancellationToken);
         var reserved = await reservationRepository.FindReservedRoomIdsAsync(checkInDate, checkOutDate, cancellationToken);
+        var roomsRequiringCleaning = await housekeepingService.ListRoomsWithOpenCheckoutTasksAsync(cancellationToken);
         var floors = await floorRepository.ListAsync(cancellationToken);
         return floors.Where(item => item.IsActive).OrderBy(item => item.Number).Select(floor => new AvailabilityFloorDto(
             floor.Number,
@@ -29,7 +31,8 @@ public sealed class ReservationService(IReservationRepository reservationReposit
                 room.IsActive && room.HousekeepingStatus is not HousekeepingStatus.Cleaning and not HousekeepingStatus.Maintenance && !reserved.Contains(room.Id),
                 room.GridRow,
                 room.GridColumn,
-                room.RoomType?.DailyRate ?? 0m)).ToList())).ToList();
+                room.RoomType?.DailyRate ?? 0m,
+                roomsRequiringCleaning.Contains(room.Id))).ToList())).ToList();
     }
 
     public async Task<IReadOnlyList<ReservationDto>> ListAsync(CancellationToken cancellationToken)
@@ -55,14 +58,18 @@ public sealed class ReservationService(IReservationRepository reservationReposit
         reservation.SetStatus(request.Status);
         reservation.UpdatePayment(request.PaymentAmount, request.PaymentStatus);
         reservationRepository.Add(reservation);
+        var urgentNotifications = await housekeepingService.MarkRoomsUrgentAsync(request.RoomIds, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        await housekeepingService.SendUrgentNotificationsAsync(urgentNotifications, cancellationToken);
         return await GetAsync(reservation.Id, cancellationToken);
     }
 
     public async Task<ReservationDto> SetStatusAsync(Guid id, ReservationStatus status, CancellationToken cancellationToken)
     {
         var reservation = await reservationRepository.FindByIdAsync(id, cancellationToken) ?? throw new ResourceNotFoundException("Reservation", id);
+        var checkingOut = status == ReservationStatus.CheckedOut && reservation.Status != ReservationStatus.CheckedOut;
         reservation.SetStatus(status);
+        if (checkingOut) await housekeepingService.CreateCheckoutTasksAsync(reservation, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return ToDto(reservation);
     }

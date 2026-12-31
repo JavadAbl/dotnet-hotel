@@ -97,6 +97,7 @@ export function ReservationsPage() {
   const finalPrice = (selectedRoom?.dailyRate ?? 0) * nights;
   const roomForSelectedDates = availability.data?.flatMap(floor => floor.rooms).find(room => room.id === selectedRoom?.id);
   const selectedRoomIsAvailable = Boolean(roomForSelectedDates?.isAvailable && !availability.isFetching && !availability.error);
+  const selectedRoomRequiresCleaning = Boolean(roomForSelectedDates?.requiresCleaning);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => setDebouncedGuestSearch(guestSearch), 300);
@@ -158,7 +159,7 @@ export function ReservationsPage() {
               <div className="flex items-center justify-between"><span className="text-lg font-extrabold text-slate-950">{room.roomNumber}</span><span className={`h-2.5 w-2.5 rounded-full ${room.isAvailable ? 'bg-emerald-500' : room.housekeepingStatus === 'Available' ? 'bg-amber-500' : 'bg-slate-400'}`} /></div>
               <p className="mt-3 truncate text-xs font-semibold text-slate-500">{room.roomTypeName}</p>
               <p className="mt-1 text-xs font-bold text-brand-700">{room.dailyRate.toFixed(2)} / night</p>
-              <p className="mt-1 text-[11px] text-slate-400">{room.isAvailable ? 'Available · Select to reserve' : room.housekeepingStatus === 'Available' ? 'Booked for these dates · Select to change dates' : room.housekeepingStatus}</p>
+              <p className="mt-1 text-[11px] text-slate-400">{room.isAvailable ? room.requiresCleaning ? 'Available · cleaning task pending' : 'Available · Select to reserve' : room.housekeepingStatus === 'Available' ? 'Booked for these dates · Select to change dates' : room.housekeepingStatus}</p>
             </button>)}
           </div>
         </Card>)}
@@ -189,6 +190,7 @@ export function ReservationsPage() {
             {datesAreValid && availability.isFetching && <p className="text-sm text-slate-500" role="status">Checking room availability…</p>}
             {datesAreValid && !availability.isFetching && availability.error && <p className="text-sm font-medium text-red-600" role="alert">Could not verify room availability. Try changing the dates or close the dialog and select the room again.</p>}
             {datesAreValid && !availability.isFetching && !availability.error && availability.data && !selectedRoomIsAvailable && <p className="text-sm font-medium text-red-600" role="alert">Room {selectedRoom.roomNumber} is unavailable for these dates. Choose different dates or close the dialog to select another room.</p>}
+            {selectedRoomIsAvailable && selectedRoomRequiresCleaning && <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900" role="status">Cleaning is still pending for this room. Confirming the reservation will mark the task urgent and alert the housekeeping team.</p>}
             <div className="rounded-2xl bg-slate-50 p-4">
               <p className="text-xs font-semibold text-slate-500">Stay total</p>
               <p className="mt-1 text-sm font-bold text-brand-700">{finalPrice.toFixed(2)} · {nights} {nights === 1 ? 'night' : 'nights'}</p>

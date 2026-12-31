@@ -1,4 +1,4 @@
-import { BedDouble, Building2, ChevronRight, ClipboardList, DoorOpen, LogOut, Menu, Settings2, Users, X, CalendarDays, LayoutGrid } from 'lucide-react';
+import { BedDouble, Building2, CalendarDays, ChevronRight, ClipboardCheck, ClipboardList, DoorOpen, LayoutGrid, LogOut, Menu, Settings2, Users, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthContext';
@@ -30,17 +30,24 @@ const navigationGroups = [
   },
 ];
 
+const housekeepingGroup = {
+  label: 'Housekeeping',
+  items: [{ href: '/housekeeping', label: 'Cleaning tasks', description: 'Room work and service tasks', icon: ClipboardCheck }],
+};
+
 function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   const { user } = useAuth();
   const hasReceptionType = user?.employeeTypes.includes('Reception') ?? false;
+  const hasRoomCleanerType = user?.employeeTypes.includes('Room Cleaner') ?? false;
   const isAdmin = user?.roles.includes('Admin') ?? false;
   const canAccessReception = hasReceptionType || isAdmin;
   const receptionGroup = { label: 'Reception', items: [{ href: '/reception', label: 'Reception desk', description: 'Guests and room status', icon: ClipboardList }] };
   const groups = canAccessReception
-    ? [receptionGroup, ...navigationGroups]
+    ? [receptionGroup, ...navigationGroups, housekeepingGroup]
     : navigationGroups;
   const receptionOnly = hasReceptionType && !isAdmin;
-  const visibleGroups = receptionOnly ? [receptionGroup] : groups;
+  const cleanerOnly = hasRoomCleanerType && !hasReceptionType && !isAdmin;
+  const visibleGroups = cleanerOnly ? [housekeepingGroup] : receptionOnly ? [receptionGroup, housekeepingGroup] : isAdmin ? groups : hasRoomCleanerType ? [...groups, housekeepingGroup] : groups;
 
   return <nav className="space-y-6" aria-label="Primary navigation">
     {visibleGroups.map(group => <section key={group.label} aria-labelledby={`nav-${group.label}`}>
