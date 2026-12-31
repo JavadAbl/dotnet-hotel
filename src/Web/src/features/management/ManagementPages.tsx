@@ -12,7 +12,7 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { EmptyState, ErrorState } from '../../components/Feedback';
 import { CheckboxField, Field, Input, Select } from '../../components/FormControls';
-import { ConfirmDialog, Drawer } from '../../components/Overlay';
+import { ConfirmationModal, Drawer } from '../../components/Overlay';
 import { PageHeader, Toolbar } from '../../components/PageHeader';
 import { Pagination } from '../../components/Pagination';
 
@@ -41,7 +41,7 @@ function TableEmpty({ title, description, action }: { title: string; description
 }
 
 function DeleteDialog({ recordName, open, loading, onCancel, onConfirm }: { recordName: string; open: boolean; loading: boolean; onCancel: () => void; onConfirm: () => void }) {
-  return <ConfirmDialog open={open} title={`Delete ${recordName}?`} description={`This will permanently remove ${recordName.toLowerCase()} from the hotel workspace. This action cannot be undone.`} loading={loading} onCancel={onCancel} onConfirm={onConfirm} />;
+  return <ConfirmationModal open={open} title={`Delete ${recordName}?`} description={`This will permanently remove ${recordName.toLowerCase()} from the hotel workspace. This action cannot be undone.`} confirmLabel="Delete" confirmVariant="danger" loading={loading} onCancel={onCancel} onConfirm={onConfirm} />;
 }
 
 type GuestForm = { name: string; email: string; phone: string; nationality: string; dateOfBirth: string; address: string; identityDocumentType: string; identityDocumentNumber: string; notes: string; isActive: boolean };

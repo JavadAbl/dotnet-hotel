@@ -17,7 +17,9 @@ public sealed class EfGuestRepository(AppDbContext db) : IGuestRepository
             var pattern = $"%{search.Trim()}%";
             query = query.Where(item => EF.Functions.ILike(item.Name, pattern)
                 || EF.Functions.ILike(item.Email, pattern)
-                || (item.Phone != null && EF.Functions.ILike(item.Phone, pattern)));
+                || (item.Phone != null && EF.Functions.ILike(item.Phone, pattern))
+                || (item.IdentityDocumentType != null && EF.Functions.ILike(item.IdentityDocumentType, pattern))
+                || (item.IdentityDocumentNumber != null && EF.Functions.ILike(item.IdentityDocumentNumber, pattern)));
         }
 
         if (isActive.HasValue)

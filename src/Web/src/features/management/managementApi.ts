@@ -22,7 +22,7 @@ const query = (params: Record<string, string | number | boolean | undefined>) =>
   return values.length ? `?${values.join('&')}` : '';
 };
 
-export function listGuests(search = '', page = 1, isActive?: boolean) { return apiFetch<Page<Guest>>(`/api/v1/guests${query({ search: search || undefined, page, isActive })}`); }
+export function listGuests(search = '', page = 1, isActive?: boolean, pageSize = 20, signal?: AbortSignal) { return apiFetch<Page<Guest>>(`/api/v1/guests${query({ search: search || undefined, page, pageSize, isActive })}`, { signal }); }
 export function createGuest(input: Omit<Guest, 'id' | 'isActive' | 'createdAtUtc' | 'updatedAtUtc'>) { return apiFetch<Guest>('/api/v1/guests', { method: 'POST', body: JSON.stringify(input) }); }
 export function updateGuest(id: string, input: Omit<Guest, 'id' | 'createdAtUtc' | 'updatedAtUtc'>) { return apiFetch<Guest>(`/api/v1/guests/${id}`, { method: 'PUT', body: JSON.stringify(input) }); }
 export function deleteGuest(id: string) { return apiFetch<void>(`/api/v1/guests/${id}`, { method: 'DELETE' }); }
